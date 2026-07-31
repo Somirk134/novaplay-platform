@@ -1,1 +1,8 @@
 com.novaplay.framework.web.config.NovaPlayWebAutoConfiguration
+com.novaplay.framework.web.config.NovaPlayJacksonAutoConfiguration
+com.novaplay.framework.web.config.NovaPlayAsyncAutoConfiguration
+com.novaplay.framework.web.config.NovaPlayEventAutoConfiguration
+com.novaplay.framework.web.config.NovaPlayIdAutoConfiguration
+com.novaplay.framework.web.config.NovaPlayOperationLogAutoConfiguration
+com.novaplay.framework.web.config.NovaPlayOpenApiAutoConfiguration
+com.novaplay.framework.web.config.NovaPlayFeignAutoConfiguration

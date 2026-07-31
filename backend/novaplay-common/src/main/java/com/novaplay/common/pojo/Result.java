@@ -1,6 +1,7 @@
 package com.novaplay.common.pojo;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.novaplay.common.enums.ErrorCode;
 import com.novaplay.common.enums.GlobalErrorCode;
 import lombok.Data;
 
@@ -44,8 +45,12 @@ public class Result<T> implements Serializable {
         return result;
     }
 
-    public static <T> Result<T> fail(GlobalErrorCode errorCode) {
+    public static <T> Result<T> fail(ErrorCode errorCode) {
         return fail(errorCode.getCode(), errorCode.getMessage());
+    }
+
+    public static <T> Result<T> fail(ErrorCode errorCode, String message) {
+        return fail(errorCode.getCode(), message);
     }
 
     public boolean isSuccess() {

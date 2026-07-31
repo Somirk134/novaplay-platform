@@ -1,7 +1,11 @@
 package com.novaplay.framework.web.handler;
 
 import com.novaplay.common.enums.GlobalErrorCode;
+import com.novaplay.common.exception.AuthException;
 import com.novaplay.common.exception.BusinessException;
+import com.novaplay.common.exception.ParameterException;
+import com.novaplay.common.exception.PermissionException;
+import com.novaplay.common.exception.RateLimitException;
 import com.novaplay.common.exception.SystemException;
 import com.novaplay.common.pojo.Result;
 import com.novaplay.common.util.TraceUtils;
@@ -10,13 +14,17 @@ import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.BindException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.stream.Collectors;
 
@@ -31,6 +39,34 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.OK)
     public Result<Void> handleBusinessException(BusinessException ex) {
         log.warn("Business exception: code={}, message={}", ex.getCode(), ex.getMessage());
+        return buildFail(ex.getCode(), ex.getMessage());
+    }
+
+    @ExceptionHandler(ParameterException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Result<Void> handleParameterException(ParameterException ex) {
+        log.warn("Parameter exception: {}", ex.getMessage());
+        return buildFail(ex.getCode(), ex.getMessage());
+    }
+
+    @ExceptionHandler(AuthException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public Result<Void> handleAuthException(AuthException ex) {
+        log.warn("Auth exception: {}", ex.getMessage());
+        return buildFail(ex.getCode(), ex.getMessage());
+    }
+
+    @ExceptionHandler(PermissionException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public Result<Void> handlePermissionException(PermissionException ex) {
+        log.warn("Permission exception: {}", ex.getMessage());
+        return buildFail(ex.getCode(), ex.getMessage());
+    }
+
+    @ExceptionHandler(RateLimitException.class)
+    @ResponseStatus(HttpStatus.TOO_MANY_REQUESTS)
+    public Result<Void> handleRateLimitException(RateLimitException ex) {
+        log.warn("Rate limit exception: {}", ex.getMessage());
         return buildFail(ex.getCode(), ex.getMessage());
     }
 
@@ -65,9 +101,30 @@ public class GlobalExceptionHandler {
         return buildFail(GlobalErrorCode.BAD_REQUEST.getCode(), message);
     }
 
-    @ExceptionHandler(NoHandlerFoundException.class)
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Result<Void> handleMissingParameter(MissingServletRequestParameterException ex) {
+        return buildFail(GlobalErrorCode.BAD_REQUEST.getCode(),
+                "missing parameter: " + ex.getParameterName());
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Result<Void> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        return buildFail(GlobalErrorCode.BAD_REQUEST.getCode(),
+                "invalid parameter: " + ex.getName());
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Result<Void> handleMessageNotReadable(HttpMessageNotReadableException ex) {
+        log.warn("Malformed request body: {}", ex.getMessage());
+        return buildFail(GlobalErrorCode.BAD_REQUEST.getCode(), "malformed request body");
+    }
+
+    @ExceptionHandler({NoHandlerFoundException.class, NoResourceFoundException.class})
     @ResponseStatus(HttpStatus.NOT_FOUND)
-    public Result<Void> handleNotFound(NoHandlerFoundException ex) {
+    public Result<Void> handleNotFound(Exception ex) {
         return buildFail(GlobalErrorCode.NOT_FOUND.getCode(), GlobalErrorCode.NOT_FOUND.getMessage());
     }
 
