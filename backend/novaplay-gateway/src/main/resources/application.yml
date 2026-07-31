@@ -1,0 +1,37 @@
+server:
+  port: 8088
+
+spring:
+  application:
+    name: novaplay-gateway
+  cloud:
+    nacos:
+      discovery:
+        enabled: false
+        server-addr: localhost:8848
+    gateway:
+      routes:
+        - id: novaplay-server
+          uri: http://localhost:8080
+          predicates:
+            - Path=/api/**
+          filters:
+            - StripPrefix=1
+        - id: novaplay-bff-web
+          uri: http://localhost:8081
+          predicates:
+            - Path=/bff/web/**
+          filters:
+            - StripPrefix=2
+        - id: novaplay-bff-admin
+          uri: http://localhost:8082
+          predicates:
+            - Path=/bff/admin/**
+          filters:
+            - StripPrefix=2
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

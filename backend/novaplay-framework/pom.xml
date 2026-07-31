@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.novaplay</groupId>
+        <artifactId>novaplay-backend</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <artifactId>novaplay-framework</artifactId>
+    <packaging>pom</packaging>
+    <name>NovaPlay Framework</name>
+
+    <modules>
+        <module>novaplay-framework-web</module>
+        <module>novaplay-framework-security</module>
+        <module>novaplay-framework-mybatis</module>
+        <module>novaplay-framework-redis</module>
+        <module>novaplay-framework-mq</module>
+        <module>novaplay-framework-job</module>
+        <module>novaplay-framework-oss</module>
+        <module>novaplay-framework-es</module>
+        <module>novaplay-framework-ai</module>
+    </modules>
+</project>

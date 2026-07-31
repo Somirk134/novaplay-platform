@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.novaplay</groupId>
+        <artifactId>novaplay-backend</artifactId>
+        <version>${revision}</version>
+    </parent>
+    <artifactId>novaplay-modules</artifactId>
+    <packaging>pom</packaging>
+    <name>NovaPlay Modules</name>
+    <modules>
+        <module>novaplay-module-auth</module>
+        <module>novaplay-module-user</module>
+        <module>novaplay-module-game</module>
+        <module>novaplay-module-companion</module>
+        <module>novaplay-module-studio</module>
+        <module>novaplay-module-order</module>
+        <module>novaplay-module-payment</module>
+        <module>novaplay-module-wallet</module>
+        <module>novaplay-module-marketing</module>
+        <module>novaplay-module-social</module>
+        <module>novaplay-module-governance</module>
+        <module>novaplay-module-audit</module>
+        <module>novaplay-module-notification</module>
+        <module>novaplay-module-search</module>
+        <module>novaplay-module-operation</module>
+        <module>novaplay-module-customer-service</module>
+        <module>novaplay-module-risk</module>
+        <module>novaplay-module-finance</module>
+        <module>novaplay-module-analytics</module>
+        <module>novaplay-module-ai</module>
+        <module>novaplay-module-open-platform</module>
+        <module>novaplay-module-system</module>
+    </modules>
+</project>

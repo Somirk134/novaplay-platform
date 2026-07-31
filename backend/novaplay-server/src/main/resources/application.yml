@@ -1,0 +1,109 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: novaplay-server
+  profiles:
+    active: standalone
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/novaplay?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: novaplay
+    password: novaplay123
+    hikari:
+      pool-name: NovaPlayHikariPool
+      minimum-idle: 2
+      maximum-pool-size: 20
+      initialization-fail-timeout: -1
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: novaplay123
+      database: 0
+      timeout: 3000ms
+
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: novaplay
+    password: novaplay123
+    virtual-host: /novaplay
+    listener:
+      simple:
+        auto-startup: false
+        acknowledge-mode: manual
+
+  elasticsearch:
+    uris: http://localhost:9200
+
+  quartz:
+    job-store-type: memory
+    auto-startup: false
+
+  cloud:
+    nacos:
+      discovery:
+        enabled: false
+        server-addr: localhost:8848
+        namespace: novaplay
+        group: DEFAULT_GROUP
+      config:
+        enabled: false
+        server-addr: localhost:8848
+        namespace: novaplay
+        group: DEFAULT_GROUP
+        file-extension: yaml
+        import-check:
+          enabled: false
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+  global-config:
+    db-config:
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+sa-token:
+  token-name: Authorization
+  timeout: 2592000
+  active-timeout: -1
+  is-concurrent: true
+  is-share: false
+  token-style: uuid
+  is-log: false
+
+novaplay:
+  minio:
+    enabled: true
+    endpoint: http://localhost:9000
+    access-key: minioadmin
+    secret-key: minioadmin
+    default-bucket: novaplay
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+  health:
+    elasticsearch:
+      enabled: false
+
+logging:
+  level:
+    root: INFO
+    com.novaplay: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] [%X{traceId}] %-5level %logger{36} - %msg%n"

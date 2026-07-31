@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd" xmlns="http://maven.apache.org/POM/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>com.novaplay</groupId>
+    <artifactId>novaplay-module-open-platform</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+  </parent>
+  <artifactId>novaplay-module-open-platform-biz</artifactId>
+  <version>1.0.0-SNAPSHOT</version>
+  <name>NovaPlay Module open-platform BIZ</name>
+  <dependencies>
+    <dependency>
+      <groupId>com.novaplay</groupId>
+      <artifactId>novaplay-module-open-platform-api</artifactId>
+      <version>${revision}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.novaplay</groupId>
+      <artifactId>novaplay-common</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.novaplay</groupId>
+      <artifactId>novaplay-framework-web</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.novaplay</groupId>
+      <artifactId>novaplay-framework-mybatis</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.novaplay</groupId>
+      <artifactId>novaplay-framework-redis</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.novaplay</groupId>
+      <artifactId>novaplay-framework-mq</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.projectlombok</groupId>
+      <artifactId>lombok</artifactId>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter</artifactId>
+    </dependency>
+  </dependencies>
+</project>

@@ -1,0 +1,42 @@
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Java / Maven
+backend/**/target/
+backend/**/*.class
+backend/**/*.jar
+backend/**/*.war
+backend/.mvn/wrapper/maven-wrapper.jar
+
+# Node / Frontend
+node_modules/
+frontend-*/dist/
+frontend-*/.vite/
+frontend-*/coverage/
+*.local
+
+# Env & secrets
+.env
+.env.local
+.env.*.local
+deploy/env/.env
+!deploy/env/.env.example
+
+# Logs
+logs/
+*.log
+
+# Docker volumes
+deploy/docker/data/
+
+# Sandbox
+sandbox/
