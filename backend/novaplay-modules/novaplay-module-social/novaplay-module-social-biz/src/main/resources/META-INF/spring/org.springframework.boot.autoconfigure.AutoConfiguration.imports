@@ -1,1 +1,2 @@
 com.novaplay.module.social.config.SocialModuleConfiguration
+com.novaplay.module.social.config.StandaloneSocialPersistenceConfiguration

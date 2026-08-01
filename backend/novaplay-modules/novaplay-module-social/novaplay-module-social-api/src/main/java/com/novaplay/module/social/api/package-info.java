@@ -1,4 +1,2 @@
-/**
- * social module published API.
- */
+/** Social Domain Published Language. */
 package com.novaplay.module.social.api;
