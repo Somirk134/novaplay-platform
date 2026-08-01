@@ -1,6 +1,6 @@
-# NovaPlay Backend Module Scaffold Script
+# NovaPlay Services Module Scaffold Script
 $ErrorActionPreference = "Stop"
-$BackendRoot = Join-Path $PSScriptRoot "..\backend"
+$BackendRoot = Join-Path $PSScriptRoot "..\novaplay-services"
 $ModulesRoot = Join-Path $BackendRoot "novaplay-modules"
 
 $Domains = @(
@@ -103,4 +103,4 @@ interface PackageInfo {
     }
 }
 
-Write-Host "Backend module scaffold completed."
+Write-Host "Services module scaffold completed."

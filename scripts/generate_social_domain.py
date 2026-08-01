@@ -2,7 +2,7 @@
 """Generate Social Domain v1.0 sources aligned with docs/002 §22 and docs/003 §5.10."""
 from pathlib import Path
 
-ROOT = Path(r"E:\code\NovaPlay\backend\novaplay-modules\novaplay-module-social")
+ROOT = Path(r"E:\code\NovaPlay\novaplay-services\novaplay-modules\novaplay-module-social")
 API = ROOT / "novaplay-module-social-api" / "src" / "main" / "java" / "com" / "novaplay" / "module" / "social"
 BIZ = ROOT / "novaplay-module-social-biz" / "src" / "main" / "java" / "com" / "novaplay" / "module" / "social"
 TEST = ROOT / "novaplay-module-social-biz" / "src" / "test" / "java" / "com" / "novaplay" / "module" / "social"

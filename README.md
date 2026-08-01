@@ -14,7 +14,7 @@ NovaPlay 企业级电竞陪玩开放平台 — Monorepo 工程。
 
 ```
 NovaPlay/
-├── backend/                 # 后端 Maven 多模块
+├── novaplay-services/       # 后端 Maven 多模块（微服务 Monorepo）
 ├── frontend-web/            # 用户端 Web
 ├── frontend-admin/          # 管理后台
 ├── docs/                    # 项目文档（Freeze）
@@ -36,12 +36,12 @@ docker compose up -d
 ```powershell
 # Windows（需 Java 21）
 $env:JAVA_HOME = "C:\Program Files\Java\jdk-21"
-.\scripts\build-backend.ps1
+.\scripts\build-services.ps1
 ```
 
 ```bash
 # Linux / macOS
-./scripts/build-backend.sh
+./scripts/build-services.sh
 ```
 
 ### 3. 启动后端
@@ -50,14 +50,14 @@ $env:JAVA_HOME = "C:\Program Files\Java\jdk-21"
 
 ```powershell
 $env:JAVA_HOME = "C:\Program Files\Java\jdk-21"
-java -jar backend/novaplay-server/target/novaplay-server-1.0.0-SNAPSHOT.jar
+java -jar novaplay-services/novaplay-server/target/novaplay-server-1.0.0-SNAPSHOT.jar
 ```
 
 **方式 B：完整模式（需先启动 Docker 中间件）**
 
 ```powershell
 # 启动中间件后
-java -jar backend/novaplay-server/target/novaplay-server-1.0.0-SNAPSHOT.jar --spring.profiles.active=docker
+java -jar novaplay-services/novaplay-server/target/novaplay-server-1.0.0-SNAPSHOT.jar --spring.profiles.active=docker
 ```
 
 健康检查：`http://localhost:8080/actuator/health`

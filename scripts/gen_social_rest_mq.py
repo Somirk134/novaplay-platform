@@ -2,8 +2,8 @@
 """Generate Social REST, MQ, cache, config, API impls, standalone."""
 from pathlib import Path
 
-BIZ = Path(r"E:\code\NovaPlay\backend\novaplay-modules\novaplay-module-social\novaplay-module-social-biz\src\main\java\com\novaplay\module\social")
-RES = Path(r"E:\code\NovaPlay\backend\novaplay-modules\novaplay-module-social\novaplay-module-social-biz\src\main\resources")
+BIZ = Path(r"E:\code\NovaPlay\novaplay-services\novaplay-modules\novaplay-module-social\novaplay-module-social-biz\src\main\java\com\novaplay\module\social")
+RES = Path(r"E:\code\NovaPlay\novaplay-services\novaplay-modules\novaplay-module-social\novaplay-module-social-biz\src\main\resources")
 
 def w(base, rel, content):
     p = base / rel

@@ -2,7 +2,7 @@
 """Generate Studio Domain Phase 07 Java source files."""
 import os
 
-ROOT = os.path.join(os.path.dirname(__file__), "..", "backend", "novaplay-modules", "novaplay-module-studio")
+ROOT = os.path.join(os.path.dirname(__file__), "..", "novaplay-services", "novaplay-modules", "novaplay-module-studio")
 BIZ = os.path.join(ROOT, "novaplay-module-studio-biz", "src", "main", "java", "com", "novaplay", "module", "studio")
 API = os.path.join(ROOT, "novaplay-module-studio-api", "src", "main", "java", "com", "novaplay", "module", "studio")
 TEST = os.path.join(ROOT, "novaplay-module-studio-biz", "src", "test", "java", "com", "novaplay", "module", "studio")

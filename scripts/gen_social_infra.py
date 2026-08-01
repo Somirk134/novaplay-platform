@@ -2,7 +2,7 @@
 """Generate Social Domain infrastructure + config + controllers + application."""
 from pathlib import Path
 
-BIZ = Path(r"E:\code\NovaPlay\backend\novaplay-modules\novaplay-module-social\novaplay-module-social-biz\src\main\java\com\novaplay\module\social")
+BIZ = Path(r"E:\code\NovaPlay\novaplay-services\novaplay-modules\novaplay-module-social\novaplay-module-social-biz\src\main\java\com\novaplay\module\social")
 
 def w(rel, content):
     p = BIZ / rel

@@ -4,7 +4,7 @@ from __future__ import annotations
 import textwrap
 from pathlib import Path
 
-ROOT = Path(r"E:\code\NovaPlay\backend\novaplay-modules\novaplay-module-companion")
+ROOT = Path(r"E:\code\NovaPlay\novaplay-services\novaplay-modules\novaplay-module-companion")
 FILES: list[tuple[str, str]] = []
 
 

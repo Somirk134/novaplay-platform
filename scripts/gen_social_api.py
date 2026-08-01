@@ -2,7 +2,7 @@
 """Generate Social Domain API (Published Language)."""
 from pathlib import Path
 
-API = Path(r"E:\code\NovaPlay\backend\novaplay-modules\novaplay-module-social\novaplay-module-social-api\src\main\java\com\novaplay\module\social")
+API = Path(r"E:\code\NovaPlay\novaplay-services\novaplay-modules\novaplay-module-social\novaplay-module-social-api\src\main\java\com\novaplay\module\social")
 
 def w(rel, content):
     p = API / rel

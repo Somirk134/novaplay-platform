@@ -1,7 +1,7 @@
 # NovaPlay Full Backend Scaffold Generator
 $ErrorActionPreference = "Stop"
 $Root = Split-Path $PSScriptRoot -Parent
-$BackendRoot = Join-Path $Root "backend"
+$BackendRoot = Join-Path $Root "novaplay-services"
 $ModulesRoot = Join-Path $BackendRoot "novaplay-modules"
 
 $Domains = @(

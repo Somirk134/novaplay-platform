@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-ROOT = Path(r"E:\code\NovaPlay\backend\novaplay-modules\novaplay-module-companion")
+ROOT = Path(r"E:\code\NovaPlay\novaplay-services\novaplay-modules\novaplay-module-companion")
 API = ROOT / "novaplay-module-companion-api" / "src" / "main" / "java" / "com" / "novaplay" / "module" / "companion"
 BIZ = ROOT / "novaplay-module-companion-biz" / "src" / "main" / "java" / "com" / "novaplay" / "module" / "companion"
 TEST = ROOT / "novaplay-module-companion-biz" / "src" / "test" / "java" / "com" / "novaplay" / "module" / "companion"

@@ -2,7 +2,7 @@
 """Generate Social Domain coverage tests."""
 from pathlib import Path
 
-TEST = Path(r"E:\code\NovaPlay\backend\novaplay-modules\novaplay-module-social\novaplay-module-social-biz\src\test\java\com\novaplay\module\social")
+TEST = Path(r"E:\code\NovaPlay\novaplay-services\novaplay-modules\novaplay-module-social\novaplay-module-social-biz\src\test\java\com\novaplay\module\social")
 
 def w(rel, content):
     p = TEST / rel

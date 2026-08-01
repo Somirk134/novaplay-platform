@@ -11,11 +11,11 @@
 Thumbs.db
 
 # Java / Maven
-backend/**/target/
-backend/**/*.class
-backend/**/*.jar
-backend/**/*.war
-backend/.mvn/wrapper/maven-wrapper.jar
+novaplay-services/**/target/
+novaplay-services/**/*.class
+novaplay-services/**/*.jar
+novaplay-services/**/*.war
+novaplay-services/.mvn/wrapper/maven-wrapper.jar
 
 # Node / Frontend
 node_modules/
@@ -40,3 +40,6 @@ deploy/docker/data/
 
 # Sandbox
 sandbox/
+
+# Legacy backend folder (locked log files may remain after rename)
+backend/

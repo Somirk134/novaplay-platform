@@ -1,6 +1,6 @@
 # NovaPlay Companion Domain Phase 06 - Code Generator
 $ErrorActionPreference = "Stop"
-$Root = "E:\code\NovaPlay\backend\novaplay-modules\novaplay-module-companion"
+$Root = "E:\code\NovaPlay\novaplay-services\novaplay-modules\novaplay-module-companion"
 $ApiRoot = "$Root\novaplay-module-companion-api\src\main\java\com\novaplay\module\companion"
 $BizRoot = "$Root\novaplay-module-companion-biz\src\main\java\com\novaplay\module\companion"
 $TestRoot = "$Root\novaplay-module-companion-biz\src\test\java\com\novaplay\module\companion"
