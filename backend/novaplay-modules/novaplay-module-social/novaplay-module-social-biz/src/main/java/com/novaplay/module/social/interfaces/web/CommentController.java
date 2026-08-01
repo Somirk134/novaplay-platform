@@ -39,4 +39,9 @@ public class CommentController {
         LikeCommand cmd = new LikeCommand(); cmd.setUserId(userId); cmd.setTargetType("COMMENT"); cmd.setTargetId(id);
         socialApi.like(cmd); return Result.success();
     }
+
+    @PostMapping("/{id}/report")
+    public Result<Long> report(@PathVariable Long id, @RequestBody ReportCommentCommand command) {
+        command.setCommentId(id); return Result.success(socialApi.reportComment(command));
+    }
 }

@@ -18,7 +18,6 @@ public enum SocialErrorCode implements ErrorCode {
     INVALID_FOLLOW_TYPE(102113, "无效的关注类型"),
     INVALID_FEED_TYPE(102114, "无效的 Feed 类型"),
     CONTENT_EMPTY(102115, "内容不能为空"),
-    GOVERNANCE_REPORT_UNAVAILABLE(102116, "治理域举报契约尚未支持 POST/COMMENT"),
     ALREADY_LIKED(102117, "已点赞"),
     ALREADY_FAVORITED(102118, "已收藏"),
     ALREADY_FOLLOWING(102119, "已关注");

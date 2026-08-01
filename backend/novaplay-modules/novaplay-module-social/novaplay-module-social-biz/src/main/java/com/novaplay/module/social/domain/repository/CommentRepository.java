@@ -8,6 +8,7 @@ public interface CommentRepository {
     Optional<Comment> findById(Long id);
     List<Comment> findByPost(Long postId, int offset, int limit);
     long countByPost(Long postId);
+    long countAll();
     Comment save(Comment comment);
     void update(Comment comment);
 

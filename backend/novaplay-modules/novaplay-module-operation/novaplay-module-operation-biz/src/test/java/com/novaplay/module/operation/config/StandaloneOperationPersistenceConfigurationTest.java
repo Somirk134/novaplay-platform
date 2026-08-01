@@ -48,7 +48,7 @@ class StandaloneOperationPersistenceConfigurationTest {
         AppVersionRepository verRepo = config.appVersionRepository();
         assertThat(verRepo.findLatestEffective("ANDROID")).isEmpty();
 
-        OutboxRepository outboxRepo = config.outboxRepository();
+        OutboxRepository outboxRepo = config.operationOutboxRepository();
         OperationOutboxEvent event = OperationOutboxEvent.builder().eventId("e1").eventType("T")
                 .routingKey("rk").payloadJson("{}").build();
         assertThat(outboxRepo.save(event).getEventId()).isEqualTo("e1");

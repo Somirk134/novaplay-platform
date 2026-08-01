@@ -1,12 +1,12 @@
 package com.novaplay.module.governance.infrastructure.api;
 
+import com.novaplay.module.governance.api.ReportApi;
 import com.novaplay.module.governance.api.ReviewReportApi;
+import com.novaplay.module.governance.api.dto.CreateReportRequest;
+import com.novaplay.module.governance.api.dto.CreateReportResponse;
 import com.novaplay.module.governance.api.dto.ReportReviewRequestDTO;
 import com.novaplay.module.governance.api.dto.ReportStatusDTO;
-import com.novaplay.module.governance.application.command.ReportReviewCommand;
-import com.novaplay.module.governance.application.service.ReviewApplicationService;
-import com.novaplay.module.governance.domain.model.ReviewReport;
-import com.novaplay.module.governance.domain.repository.ReviewReportRepository;
+import com.novaplay.module.governance.domain.enums.ReportTargetType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -16,30 +16,29 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class ReviewReportApiImpl implements ReviewReportApi {
 
-    private final ReviewApplicationService applicationService;
-    private final ReviewReportRepository reportRepository;
+    private final ReportApi reportApi;
 
     @Override
     public Long reportReview(ReportReviewRequestDTO request) {
-        ReportReviewCommand cmd = new ReportReviewCommand();
-        cmd.setReviewId(request.getReviewId());
-        cmd.setReporterId(request.getReporterId());
-        cmd.setReportType(request.getReportType());
-        cmd.setEvidenceOssFileIds(request.getEvidenceOssFileIds());
-        return applicationService.report(cmd);
+        CreateReportRequest createRequest = new CreateReportRequest();
+        createRequest.setTargetType(ReportTargetType.REVIEW.name());
+        createRequest.setTargetId(request.getReviewId());
+        createRequest.setReporterId(request.getReporterId());
+        createRequest.setReportType(request.getReportType());
+        createRequest.setEvidence(request.getEvidenceOssFileIds());
+        CreateReportResponse response = reportApi.createReport(createRequest);
+        return response.getReportId();
     }
 
     @Override
     public Optional<ReportStatusDTO> getReportStatus(Long reportId) {
-        return reportRepository.findById(reportId).map(this::toDto);
-    }
-
-    private ReportStatusDTO toDto(ReviewReport report) {
-        ReportStatusDTO dto = new ReportStatusDTO();
-        dto.setReportId(report.getId());
-        dto.setReviewId(report.getTargetId());
-        dto.setReportType(report.getReportType().name());
-        dto.setStatus(report.getStatus().name());
-        return dto;
+        return reportApi.queryReport(reportId).map(detail -> {
+            ReportStatusDTO dto = new ReportStatusDTO();
+            dto.setReportId(detail.getReportId());
+            dto.setReviewId(detail.getTargetId());
+            dto.setReportType(detail.getReportType());
+            dto.setStatus(detail.getStatus());
+            return dto;
+        });
     }
 }

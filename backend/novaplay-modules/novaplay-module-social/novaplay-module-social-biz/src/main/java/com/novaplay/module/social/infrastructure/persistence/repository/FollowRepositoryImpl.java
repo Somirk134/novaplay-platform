@@ -60,6 +60,9 @@ public class FollowRepositoryImpl implements FollowRepository {
         if (followType != null) q.eq(SocialFollowDO::getFollowType, followType);
         return mapper.selectCount(q);
     }
+    @Override public long countAll() {
+        return mapper.selectCount(Wrappers.lambdaQuery(SocialFollowDO.class).eq(SocialFollowDO::getDeleted, 0));
+    }
     @Override public Follow save(Follow follow) {
         SocialFollowDO row = SocialPersistenceConverter.toFollowDO(follow);
         mapper.insert(row);

@@ -4,6 +4,7 @@ import com.novaplay.common.pojo.PageResult;
 import com.novaplay.module.social.api.dto.*;
 import com.novaplay.module.social.application.assembler.SocialAssembler;
 import com.novaplay.module.social.domain.enums.FeedType;
+import com.novaplay.module.social.domain.gateway.SocialCacheGateway;
 import com.novaplay.module.social.domain.model.*;
 import com.novaplay.module.social.domain.repository.*;
 import com.novaplay.module.social.domain.service.PostDomainService;
@@ -27,9 +28,14 @@ public class SocialQueryApplicationService {
     private final PostDomainService postDomainService;
     private final TopicDomainService topicDomainService;
     private final FeedApplicationService feedApplicationService;
+    private final SocialCacheGateway cacheGateway;
 
     public PostDTO getPost(GetPostQuery query) {
-        return SocialAssembler.toPostDTO(postDomainService.require(query.getPostId()));
+        return cacheGateway.getPost(query.getPostId()).orElseGet(() -> {
+            PostDTO dto = SocialAssembler.toPostDTO(postDomainService.require(query.getPostId()));
+            cacheGateway.putPost(query.getPostId(), dto);
+            return dto;
+        });
     }
 
     public PageResult<PostSummaryDTO> listPosts(ListPostsQuery query) {
@@ -50,9 +56,16 @@ public class SocialQueryApplicationService {
     public PageResult<CommentDTO> listComments(ListCommentsQuery query) {
         int page = page(query.getPage()); int size = size(query.getSize());
         int offset = (page - 1) * size;
+        List<CommentDTO> cached = cacheGateway.getComments(query.getPostId()).orElse(null);
+        if (cached != null && page == 1 && size >= cached.size()) {
+            long total = commentRepository.countByPost(query.getPostId());
+            return PageResult.of(cached, total, page, size);
+        }
         List<Comment> list = commentRepository.findByPost(query.getPostId(), offset, size);
         long total = commentRepository.countByPost(query.getPostId());
-        return PageResult.of(list.stream().map(SocialAssembler::toCommentDTO).toList(), total, page, size);
+        List<CommentDTO> dtos = list.stream().map(SocialAssembler::toCommentDTO).toList();
+        if (page == 1) cacheGateway.putComments(query.getPostId(), dtos);
+        return PageResult.of(dtos, total, page, size);
     }
 
     public CursorPageDTO getFeed(GetFeedQuery query) { return feedApplicationService.query(query); }
@@ -99,14 +112,26 @@ public class SocialQueryApplicationService {
     }
 
     public TopicDTO getTopic(GetTopicQuery query) {
-        Topic topic = query.getTopicId() != null ? topicDomainService.require(query.getTopicId())
-                : topicRepository.findByCode(query.getTopicCode()).orElseThrow();
-        return SocialAssembler.toTopicDTO(topic);
+        if (query.getTopicId() != null) {
+            return cacheGateway.getTopic(query.getTopicId()).orElseGet(() -> {
+                TopicDTO dto = SocialAssembler.toTopicDTO(topicDomainService.require(query.getTopicId()));
+                cacheGateway.putTopic(query.getTopicId(), dto);
+                return dto;
+            });
+        }
+        Topic topic = topicRepository.findByCode(query.getTopicCode()).orElseThrow();
+        TopicDTO dto = SocialAssembler.toTopicDTO(topic);
+        cacheGateway.putTopic(topic.getId(), dto);
+        return dto;
     }
 
     public List<TopicDTO> listHotTopics(ListHotTopicsQuery query) {
-        int limit = query.getLimit() == null ? 20 : query.getLimit();
-        return topicRepository.findHot(limit).stream().map(SocialAssembler::toTopicDTO).toList();
+        return cacheGateway.getTopicHot().orElseGet(() -> {
+            int limit = query.getLimit() == null ? 20 : query.getLimit();
+            List<TopicDTO> list = topicRepository.findHot(limit).stream().map(SocialAssembler::toTopicDTO).toList();
+            cacheGateway.putTopicHot(list);
+            return list;
+        });
     }
 
     public PageResult<TopicDTO> listTopics(ListTopicsQuery query) {

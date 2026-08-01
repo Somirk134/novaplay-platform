@@ -13,7 +13,7 @@ import java.util.Optional;
 @Profile("standalone")
 public class StandaloneSocialPersistenceConfiguration {
 
-    @Bean public PostRepository postRepository() {
+    @Bean public PostRepository socialPostRepository() {
         return new PostRepository() {
             @Override public Optional<Post> findById(Long id) { return Optional.empty(); }
             @Override public List<Post> findByAuthor(Long authorId, String status, int offset, int limit) { return List.of(); }
@@ -25,17 +25,18 @@ public class StandaloneSocialPersistenceConfiguration {
         };
     }
 
-    @Bean public CommentRepository commentRepository() {
+    @Bean public CommentRepository socialCommentRepository() {
         return new CommentRepository() {
             @Override public Optional<Comment> findById(Long id) { return Optional.empty(); }
             @Override public List<Comment> findByPost(Long postId, int offset, int limit) { return List.of(); }
             @Override public long countByPost(Long postId) { return 0L; }
+            @Override public long countAll() { return 0L; }
             @Override public Comment save(Comment comment) { return comment; }
             @Override public void update(Comment comment) { }
         };
     }
 
-    @Bean public LikeRepository likeRepository() {
+    @Bean public LikeRepository socialLikeRepository() {
         return new LikeRepository() {
             @Override public Optional<Like> findById(Long id) { return Optional.empty(); }
             @Override public Optional<Like> findByUserAndTarget(Long userId, String targetType, Long targetId) { return Optional.empty(); }
@@ -43,10 +44,11 @@ public class StandaloneSocialPersistenceConfiguration {
             @Override public Like save(Like like) { return like; }
             @Override public void update(Like like) { }
             @Override public long countByTarget(String targetType, Long targetId) { return 0L; }
+            @Override public long countAll() { return 0L; }
         };
     }
 
-    @Bean public FavoriteRepository favoriteRepository() {
+    @Bean public FavoriteRepository socialFavoriteRepository() {
         return new FavoriteRepository() {
             @Override public Optional<Favorite> findById(Long id) { return Optional.empty(); }
             @Override public Optional<Favorite> findByUserAndPost(Long userId, Long postId) { return Optional.empty(); }
@@ -58,7 +60,7 @@ public class StandaloneSocialPersistenceConfiguration {
         };
     }
 
-    @Bean public FollowRepository followRepository() {
+    @Bean public FollowRepository socialFollowRepository() {
         return new FollowRepository() {
             @Override public Optional<Follow> findById(Long id) { return Optional.empty(); }
             @Override public Optional<Follow> findPair(Long followerId, String followType, Long targetId) { return Optional.empty(); }
@@ -67,12 +69,13 @@ public class StandaloneSocialPersistenceConfiguration {
             @Override public long countFollowers(String followType, Long targetId) { return 0L; }
             @Override public List<Follow> findFollowing(Long followerId, String followType, int offset, int limit) { return List.of(); }
             @Override public long countFollowing(Long followerId, String followType) { return 0L; }
+            @Override public long countAll() { return 0L; }
             @Override public Follow save(Follow follow) { return follow; }
             @Override public void update(Follow follow) { }
         };
     }
 
-    @Bean public TopicRepository topicRepository() {
+    @Bean public TopicRepository socialTopicRepository() {
         return new TopicRepository() {
             @Override public Optional<Topic> findById(Long id) { return Optional.empty(); }
             @Override public Optional<Topic> findByCode(String topicCode) { return Optional.empty(); }
@@ -85,7 +88,7 @@ public class StandaloneSocialPersistenceConfiguration {
         };
     }
 
-    @Bean public FeedProjectionRepository feedProjectionRepository() {
+    @Bean public FeedProjectionRepository socialFeedProjectionRepository() {
         return new FeedProjectionRepository() {
             @Override public Optional<FeedItem> findByKey(String feedType, Long ownerId, Long postId) { return Optional.empty(); }
             @Override public List<FeedItem> findFeed(String feedType, Long ownerId, Long cursorScore, int limit) { return List.of(); }
@@ -95,7 +98,7 @@ public class StandaloneSocialPersistenceConfiguration {
         };
     }
 
-    @Bean public OutboxRepository outboxRepository() {
+    @Bean public OutboxRepository socialOutboxRepository() {
         return new OutboxRepository() {
             @Override public SocialOutboxEvent save(SocialOutboxEvent event) { return event; }
             @Override public void update(SocialOutboxEvent event) { }
@@ -103,7 +106,7 @@ public class StandaloneSocialPersistenceConfiguration {
         };
     }
 
-    @Bean public TopicRelationRepository topicRelationRepository() {
+    @Bean public TopicRelationRepository socialTopicRelationRepository() {
         return new TopicRelationRepository() {
             @Override public void replaceRelations(Long postId, List<Long> topicIds) { }
             @Override public List<Long> findTopicIdsByPost(Long postId) { return List.of(); }

@@ -11,5 +11,6 @@ public interface LikeRepository {
     Like save(Like like);
     void update(Like like);
     long countByTarget(String targetType, Long targetId);
+    long countAll();
 
 }

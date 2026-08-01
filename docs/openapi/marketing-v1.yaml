@@ -1,0 +1,1012 @@
+openapi: 3.0.3
+info:
+  title: NovaPlay Marketing API
+  version: 1.0.0
+  description: Marketing Domain REST (Freeze §24.6)
+servers:
+  - url: /api/v1
+paths:
+  /coupon:
+    get:
+      summary: List user coupons
+      operationId: listUserCoupons
+      tags: [Coupon]
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/size'
+        - $ref: '#/components/parameters/sort'
+        - name: userId
+          in: query
+          required: true
+          schema: { type: integer, format: int64 }
+        - name: status
+          in: query
+          schema: { type: string, enum: [AVAILABLE, LOCKED, USED, EXPIRED, CANCELLED] }
+      responses:
+        '200':
+          description: Coupon list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultPageUserCouponDTO'
+  /coupon/{id}:
+    get:
+      summary: User coupon detail
+      operationId: getUserCoupon
+      tags: [Coupon]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+        - name: userId
+          in: query
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        '200':
+          description: Detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultUserCouponDTO'
+  /coupon/claim:
+    post:
+      summary: Claim coupon from issue
+      operationId: claimCoupon
+      tags: [Coupon]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClaimCouponCommand'
+      responses:
+        '200':
+          description: Claimed coupon
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultClaimCouponResponse'
+  /coupon/preview:
+    post:
+      summary: Preview coupon discount
+      operationId: previewCouponDiscount
+      tags: [Coupon]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreviewCouponDiscountCommand'
+      responses:
+        '200':
+          description: Discount preview
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultDiscountPreviewDTO'
+  /membership:
+    get:
+      summary: Current membership
+      operationId: getUserMembership
+      tags: [Membership]
+      parameters:
+        - name: userId
+          in: query
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        '200':
+          description: Membership
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultMembershipDTO'
+  /membership/levels:
+    get:
+      summary: List membership levels
+      operationId: listMembershipLevels
+      tags: [Membership]
+      responses:
+        '200':
+          description: Level list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultMembershipLevelList'
+  /membership/subscribe:
+    post:
+      summary: Subscribe membership
+      operationId: subscribeMembership
+      tags: [Membership]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubscribeMembershipCommand'
+      responses:
+        '200':
+          description: Membership ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultLong'
+  /task:
+    get:
+      summary: List tasks
+      operationId: listTasks
+      tags: [Task]
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/size'
+        - name: taskType
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { type: string, enum: [DRAFT, ONLINE, OFFLINE] }
+      responses:
+        '200':
+          description: Task list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultPageTaskDTO'
+  /task/record:
+    get:
+      summary: List user task records
+      operationId: listUserTaskRecords
+      tags: [Task]
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/size'
+        - name: userId
+          in: query
+          required: true
+          schema: { type: integer, format: int64 }
+        - name: status
+          in: query
+          schema: { type: string, enum: [IN_PROGRESS, COMPLETED, REWARDED, EXPIRED] }
+      responses:
+        '200':
+          description: Task records
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultPageTaskRecordDTO'
+  /checkin:
+    post:
+      summary: Check in
+      operationId: checkIn
+      tags: [CheckIn]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckInCommand'
+      responses:
+        '200':
+          description: Check-in result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultCheckInResponse'
+  /checkin/status:
+    get:
+      summary: Check-in status
+      operationId: getCheckInStatus
+      tags: [CheckIn]
+      parameters:
+        - name: userId
+          in: query
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        '200':
+          description: Status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultCheckInStatusDTO'
+  /invite:
+    post:
+      summary: Create invite
+      operationId: createInvite
+      tags: [Invite]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateInviteCommand'
+      responses:
+        '200':
+          description: Invite ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultLong'
+  /invite/record:
+    get:
+      summary: List invite records
+      operationId: listInviteRecords
+      tags: [Invite]
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/size'
+        - $ref: '#/components/parameters/sort'
+        - name: inviterId
+          in: query
+          required: true
+          schema: { type: integer, format: int64 }
+        - name: status
+          in: query
+          schema: { type: string, enum: [PENDING, SUCCESS, EXPIRED] }
+      responses:
+        '200':
+          description: Invite records
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultPageInviteRecordDTO'
+  /point:
+    get:
+      summary: Point account (V2)
+      operationId: getPointAccount
+      tags: [Point]
+      parameters:
+        - name: userId
+          in: query
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        '200':
+          description: Point account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultPointAccountDTO'
+  /point/record:
+    get:
+      summary: Point records (V2)
+      operationId: listPointRecords
+      tags: [Point]
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/size'
+        - name: userId
+          in: query
+          required: true
+          schema: { type: integer, format: int64 }
+        - name: changeType
+          in: query
+          schema: { type: string, enum: [EARN, SPEND, FREEZE, UNFREEZE, EXPIRE] }
+      responses:
+        '200':
+          description: Point records
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultPagePointRecordDTO'
+  /admin/coupon/template:
+    get:
+      summary: List coupon templates (admin)
+      operationId: adminListCouponTemplates
+      tags: [AdminCoupon]
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/size'
+        - $ref: '#/components/parameters/sort'
+        - name: status
+          in: query
+          schema: { type: string, enum: [DRAFT, ENABLED, DISABLED] }
+        - name: couponType
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Template list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultPageCouponTemplateDTO'
+    post:
+      summary: Create coupon template
+      operationId: adminCreateCouponTemplate
+      tags: [AdminCoupon]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCouponTemplateCommand'
+      responses:
+        '200':
+          description: Template ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultLong'
+    put:
+      summary: Update coupon template
+      operationId: adminUpdateCouponTemplate
+      tags: [AdminCoupon]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCouponTemplateCommand'
+      responses:
+        '200':
+          $ref: '#/components/responses/ResultVoid'
+  /admin/coupon/issue:
+    get:
+      summary: List coupon issues
+      operationId: adminListCouponIssues
+      tags: [AdminCoupon]
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/size'
+        - name: templateId
+          in: query
+          schema: { type: integer, format: int64 }
+        - name: status
+          in: query
+          schema: { type: string, enum: [DRAFT, ONLINE, OFFLINE] }
+      responses:
+        '200':
+          description: Issue list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultPageCouponIssueDTO'
+    post:
+      summary: Create coupon issue
+      operationId: adminCreateCouponIssue
+      tags: [AdminCoupon]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCouponIssueCommand'
+      responses:
+        '200':
+          description: Issue ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultLong'
+  /admin/membership/level:
+    get:
+      summary: List membership level config
+      operationId: adminListMembershipLevels
+      tags: [AdminMembership]
+      responses:
+        '200':
+          description: Levels
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultMembershipLevelList'
+    post:
+      summary: Create membership level
+      operationId: adminCreateMembershipLevel
+      tags: [AdminMembership]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateMembershipLevelCommand'
+      responses:
+        '200':
+          $ref: '#/components/responses/ResultVoid'
+    put:
+      summary: Update membership level
+      operationId: adminUpdateMembershipLevel
+      tags: [AdminMembership]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateMembershipLevelCommand'
+      responses:
+        '200':
+          $ref: '#/components/responses/ResultVoid'
+  /admin/membership:
+    get:
+      summary: Query user memberships
+      operationId: adminListMemberships
+      tags: [AdminMembership]
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/size'
+        - name: userId
+          in: query
+          schema: { type: integer, format: int64 }
+        - name: status
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Membership list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultPageMembershipDTO'
+  /admin/task:
+    get:
+      summary: List task definitions
+      operationId: adminListTasks
+      tags: [AdminTask]
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/size'
+        - name: taskType
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Tasks
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultPageTaskDTO'
+    post:
+      summary: Create task
+      operationId: adminCreateTask
+      tags: [AdminTask]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTaskCommand'
+      responses:
+        '200':
+          description: Task ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultLong'
+    put:
+      summary: Update task
+      operationId: adminUpdateTask
+      tags: [AdminTask]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTaskCommand'
+      responses:
+        '200':
+          $ref: '#/components/responses/ResultVoid'
+  /admin/checkin/record:
+    get:
+      summary: Query check-in records
+      operationId: adminListCheckInRecords
+      tags: [AdminCheckIn]
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/size'
+        - name: userId
+          in: query
+          schema: { type: integer, format: int64 }
+        - name: checkinDateFrom
+          in: query
+          schema: { type: string, format: date }
+        - name: checkinDateTo
+          in: query
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: Records
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultPageCheckInRecordDTO'
+  /admin/invite/record:
+    get:
+      summary: Query invite records
+      operationId: adminListInviteRecords
+      tags: [AdminInvite]
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/size'
+        - name: inviterId
+          in: query
+          schema: { type: integer, format: int64 }
+        - name: status
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Records
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultPageInviteRecordDTO'
+  /admin/statistics/overview:
+    get:
+      summary: Marketing overview statistics
+      operationId: adminGetMarketingOverview
+      tags: [AdminStatistics]
+      parameters:
+        - name: statDateFrom
+          in: query
+          schema: { type: string, format: date }
+        - name: statDateTo
+          in: query
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: Overview
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultMarketingOverviewDTO'
+  /admin/statistics/coupon:
+    get:
+      summary: Coupon statistics
+      operationId: adminGetCouponStatistics
+      tags: [AdminStatistics]
+      parameters:
+        - name: templateId
+          in: query
+          schema: { type: integer, format: int64 }
+        - name: issueId
+          in: query
+          schema: { type: integer, format: int64 }
+        - name: statDateFrom
+          in: query
+          schema: { type: string, format: date }
+        - name: statDateTo
+          in: query
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: Coupon stats
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultCouponStatisticsDTO'
+components:
+  parameters:
+    page:
+      name: page
+      in: query
+      schema: { type: integer, default: 1, minimum: 1 }
+    size:
+      name: size
+      in: query
+      schema: { type: integer, default: 20, maximum: 50 }
+    sort:
+      name: sort
+      in: query
+      description: 'field,asc|desc'
+      schema: { type: string }
+  responses:
+    ResultVoid:
+      description: Success
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ResultVoid'
+  schemas:
+    ResultVoid:
+      type: object
+      properties:
+        code: { type: integer }
+        message: { type: string }
+        data: { nullable: true }
+        traceId: { type: string }
+    ResultLong:
+      type: object
+      properties:
+        code: { type: integer }
+        message: { type: string }
+        data: { type: integer, format: int64 }
+        traceId: { type: string }
+    ClaimCouponCommand:
+      type: object
+      required: [userId, issueId]
+      properties:
+        userId: { type: integer, format: int64 }
+        issueId: { type: integer, format: int64 }
+        channel: { type: string }
+    PreviewCouponDiscountCommand:
+      type: object
+      required: [userId, userCouponId, orderAmount]
+      properties:
+        userId: { type: integer, format: int64 }
+        userCouponId: { type: integer, format: int64 }
+        orderAmount: { type: integer, format: int64 }
+        gameId: { type: integer, format: int64 }
+        companionId: { type: integer, format: int64 }
+    SubscribeMembershipCommand:
+      type: object
+      required: [userId, levelCode]
+      properties:
+        userId: { type: integer, format: int64 }
+        levelCode: { type: string }
+        autoRenew: { type: boolean }
+        sourceOrderNo: { type: string }
+    CheckInCommand:
+      type: object
+      required: [userId]
+      properties:
+        userId: { type: integer, format: int64 }
+        timezone: { type: string }
+    CreateInviteCommand:
+      type: object
+      required: [inviterId]
+      properties:
+        inviterId: { type: integer, format: int64 }
+        channel: { type: string }
+    CreateCouponTemplateCommand:
+      type: object
+      required: [templateCode, templateName, couponType]
+      properties:
+        templateCode: { type: string }
+        templateName: { type: string }
+        couponType: { type: string, enum: [FULL_REDUCTION, DISCOUNT, FREE] }
+        discountValue: { type: integer, format: int64 }
+        thresholdAmount: { type: integer, format: int64 }
+        maxDiscountAmount: { type: integer, format: int64 }
+        validType: { type: string }
+        validDays: { type: integer }
+        validStartAt: { type: string, format: date-time }
+        validEndAt: { type: string, format: date-time }
+        scopeType: { type: string }
+        scopeIds: { type: array, items: { type: integer, format: int64 } }
+        description: { type: string }
+    UpdateCouponTemplateCommand:
+      type: object
+      required: [id]
+      properties:
+        id: { type: integer, format: int64 }
+        templateName: { type: string }
+        status: { type: string }
+        description: { type: string }
+    CreateCouponIssueCommand:
+      type: object
+      required: [issueCode, templateId, totalCount, issueStartAt, issueEndAt]
+      properties:
+        issueCode: { type: string }
+        templateId: { type: integer, format: int64 }
+        campaignId: { type: integer, format: int64 }
+        totalCount: { type: integer }
+        perUserLimit: { type: integer }
+        issueStartAt: { type: string, format: date-time }
+        issueEndAt: { type: string, format: date-time }
+        channel: { type: string }
+    CreateMembershipLevelCommand:
+      type: object
+      required: [levelCode, levelName]
+      properties:
+        levelCode: { type: string }
+        levelName: { type: string }
+        privilegesJson: { type: object }
+        sortOrder: { type: integer }
+    UpdateMembershipLevelCommand:
+      type: object
+      required: [levelCode]
+      properties:
+        levelCode: { type: string }
+        levelName: { type: string }
+        privilegesJson: { type: object }
+        status: { type: string }
+    CreateTaskCommand:
+      type: object
+      required: [taskCode, taskName, taskType, rewardType]
+      properties:
+        taskCode: { type: string }
+        taskName: { type: string }
+        taskType: { type: string }
+        targetValue: { type: integer }
+        rewardType: { type: string }
+        rewardValue: { type: string }
+        startAt: { type: string, format: date-time }
+        endAt: { type: string, format: date-time }
+        dailyLimit: { type: integer }
+    UpdateTaskCommand:
+      type: object
+      required: [id]
+      properties:
+        id: { type: integer, format: int64 }
+        taskName: { type: string }
+        status: { type: string }
+        rewardValue: { type: string }
+    UserCouponDTO:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        userId: { type: integer, format: int64 }
+        templateId: { type: integer, format: int64 }
+        issueId: { type: integer, format: int64 }
+        couponCode: { type: string }
+        status: { type: string }
+        claimedAt: { type: string, format: date-time }
+        expireAt: { type: string, format: date-time }
+        discountAmount: { type: integer, format: int64 }
+    ClaimCouponResponse:
+      type: object
+      properties:
+        userCouponId: { type: integer, format: int64 }
+        couponCode: { type: string }
+        expireAt: { type: string, format: date-time }
+    DiscountPreviewDTO:
+      type: object
+      properties:
+        applicable: { type: boolean }
+        discountAmount: { type: integer, format: int64 }
+        payAmount: { type: integer, format: int64 }
+        reason: { type: string }
+    MembershipDTO:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        userId: { type: integer, format: int64 }
+        levelCode: { type: string }
+        status: { type: string }
+        startAt: { type: string, format: date-time }
+        endAt: { type: string, format: date-time }
+        autoRenew: { type: boolean }
+    MembershipLevelDTO:
+      type: object
+      properties:
+        levelCode: { type: string }
+        levelName: { type: string }
+        privilegesJson: { type: object }
+        sortOrder: { type: integer }
+    TaskDTO:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        taskCode: { type: string }
+        taskName: { type: string }
+        taskType: { type: string }
+        targetValue: { type: integer }
+        rewardType: { type: string }
+        status: { type: string }
+    TaskRecordDTO:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        userId: { type: integer, format: int64 }
+        taskId: { type: integer, format: int64 }
+        progress: { type: integer }
+        status: { type: string }
+        completedAt: { type: string, format: date-time }
+    CheckInResponse:
+      type: object
+      properties:
+        continuousDays: { type: integer }
+        rewarded: { type: boolean }
+        rewardType: { type: string }
+        rewardValue: { type: string }
+    CheckInStatusDTO:
+      type: object
+      properties:
+        checkedInToday: { type: boolean }
+        continuousDays: { type: integer }
+        lastCheckInDate: { type: string, format: date }
+    InviteRecordDTO:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        inviterId: { type: integer, format: int64 }
+        inviteeId: { type: integer, format: int64 }
+        inviteCode: { type: string }
+        status: { type: string }
+        invitedAt: { type: string, format: date-time }
+        acceptedAt: { type: string, format: date-time }
+    PointAccountDTO:
+      type: object
+      properties:
+        userId: { type: integer, format: int64 }
+        availablePoints: { type: integer, format: int64 }
+        frozenPoints: { type: integer, format: int64 }
+        status: { type: string }
+    PointRecordDTO:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        changeType: { type: string }
+        points: { type: integer, format: int64 }
+        balanceAfter: { type: integer, format: int64 }
+        bizType: { type: string }
+        createdAt: { type: string, format: date-time }
+    CouponTemplateDTO:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        templateCode: { type: string }
+        templateName: { type: string }
+        couponType: { type: string }
+        status: { type: string }
+    CouponIssueDTO:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        issueCode: { type: string }
+        templateId: { type: integer, format: int64 }
+        totalCount: { type: integer }
+        remainingCount: { type: integer }
+        status: { type: string }
+    CheckInRecordDTO:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        userId: { type: integer, format: int64 }
+        checkinDate: { type: string, format: date }
+        continuousDays: { type: integer }
+    MarketingOverviewDTO:
+      type: object
+      properties:
+        totalCouponsClaimed: { type: integer, format: int64 }
+        totalCouponsRedeemed: { type: integer, format: int64 }
+        activeMemberships: { type: integer, format: int64 }
+        checkInsToday: { type: integer, format: int64 }
+        invitesSucceeded: { type: integer, format: int64 }
+    CouponStatisticsDTO:
+      type: object
+      properties:
+        templateId: { type: integer, format: int64 }
+        issueId: { type: integer, format: int64 }
+        claimedCount: { type: integer, format: int64 }
+        redeemedCount: { type: integer, format: int64 }
+        totalDiscountAmount: { type: integer, format: int64 }
+    ResultUserCouponDTO:
+      type: object
+      properties:
+        code: { type: integer }
+        data: { $ref: '#/components/schemas/UserCouponDTO' }
+        traceId: { type: string }
+    ResultClaimCouponResponse:
+      type: object
+      properties:
+        code: { type: integer }
+        data: { $ref: '#/components/schemas/ClaimCouponResponse' }
+        traceId: { type: string }
+    ResultDiscountPreviewDTO:
+      type: object
+      properties:
+        code: { type: integer }
+        data: { $ref: '#/components/schemas/DiscountPreviewDTO' }
+        traceId: { type: string }
+    ResultMembershipDTO:
+      type: object
+      properties:
+        code: { type: integer }
+        data: { $ref: '#/components/schemas/MembershipDTO' }
+        traceId: { type: string }
+    ResultMembershipLevelList:
+      type: object
+      properties:
+        code: { type: integer }
+        data: { type: array, items: { $ref: '#/components/schemas/MembershipLevelDTO' } }
+        traceId: { type: string }
+    ResultCheckInResponse:
+      type: object
+      properties:
+        code: { type: integer }
+        data: { $ref: '#/components/schemas/CheckInResponse' }
+        traceId: { type: string }
+    ResultCheckInStatusDTO:
+      type: object
+      properties:
+        code: { type: integer }
+        data: { $ref: '#/components/schemas/CheckInStatusDTO' }
+        traceId: { type: string }
+    ResultPointAccountDTO:
+      type: object
+      properties:
+        code: { type: integer }
+        data: { $ref: '#/components/schemas/PointAccountDTO' }
+        traceId: { type: string }
+    ResultMarketingOverviewDTO:
+      type: object
+      properties:
+        code: { type: integer }
+        data: { $ref: '#/components/schemas/MarketingOverviewDTO' }
+        traceId: { type: string }
+    ResultCouponStatisticsDTO:
+      type: object
+      properties:
+        code: { type: integer }
+        data: { $ref: '#/components/schemas/CouponStatisticsDTO' }
+        traceId: { type: string }
+    ResultPageUserCouponDTO:
+      type: object
+      properties:
+        code: { type: integer }
+        data:
+          type: object
+          properties:
+            list: { type: array, items: { $ref: '#/components/schemas/UserCouponDTO' } }
+            total: { type: integer, format: int64 }
+            page: { type: integer }
+            size: { type: integer }
+    ResultPageTaskDTO:
+      type: object
+      properties:
+        code: { type: integer }
+        data:
+          type: object
+          properties:
+            list: { type: array, items: { $ref: '#/components/schemas/TaskDTO' } }
+            total: { type: integer, format: int64 }
+    ResultPageTaskRecordDTO:
+      type: object
+      properties:
+        code: { type: integer }
+        data:
+          type: object
+          properties:
+            list: { type: array, items: { $ref: '#/components/schemas/TaskRecordDTO' } }
+            total: { type: integer, format: int64 }
+    ResultPageInviteRecordDTO:
+      type: object
+      properties:
+        code: { type: integer }
+        data:
+          type: object
+          properties:
+            list: { type: array, items: { $ref: '#/components/schemas/InviteRecordDTO' } }
+            total: { type: integer, format: int64 }
+    ResultPagePointRecordDTO:
+      type: object
+      properties:
+        code: { type: integer }
+        data:
+          type: object
+          properties:
+            list: { type: array, items: { $ref: '#/components/schemas/PointRecordDTO' } }
+            total: { type: integer, format: int64 }
+    ResultPageCouponTemplateDTO:
+      type: object
+      properties:
+        code: { type: integer }
+        data:
+          type: object
+          properties:
+            list: { type: array, items: { $ref: '#/components/schemas/CouponTemplateDTO' } }
+            total: { type: integer, format: int64 }
+    ResultPageCouponIssueDTO:
+      type: object
+      properties:
+        code: { type: integer }
+        data:
+          type: object
+          properties:
+            list: { type: array, items: { $ref: '#/components/schemas/CouponIssueDTO' } }
+            total: { type: integer, format: int64 }
+    ResultPageMembershipDTO:
+      type: object
+      properties:
+        code: { type: integer }
+        data:
+          type: object
+          properties:
+            list: { type: array, items: { $ref: '#/components/schemas/MembershipDTO' } }
+            total: { type: integer, format: int64 }
+    ResultPageCheckInRecordDTO:
+      type: object
+      properties:
+        code: { type: integer }
+        data:
+          type: object
+          properties:
+            list: { type: array, items: { $ref: '#/components/schemas/CheckInRecordDTO' } }
+            total: { type: integer, format: int64 }

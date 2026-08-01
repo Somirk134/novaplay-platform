@@ -47,5 +47,9 @@ public class LikeRepositoryImpl implements LikeRepository {
                 .eq(SocialPostLikeDO::getTargetType, targetType).eq(SocialPostLikeDO::getTargetId, targetId)
                 .eq(SocialPostLikeDO::getStatus, 1).eq(SocialPostLikeDO::getDeleted, 0));
     }
+    @Override public long countAll() {
+        return mapper.selectCount(Wrappers.lambdaQuery(SocialPostLikeDO.class)
+                .eq(SocialPostLikeDO::getStatus, 1).eq(SocialPostLikeDO::getDeleted, 0));
+    }
 
 }

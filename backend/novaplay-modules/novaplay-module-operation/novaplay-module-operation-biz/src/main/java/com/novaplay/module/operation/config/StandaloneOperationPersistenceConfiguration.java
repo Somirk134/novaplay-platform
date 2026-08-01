@@ -21,7 +21,7 @@ public class StandaloneOperationPersistenceConfiguration {
     @Bean public StartupPageRepository startupPageRepository() { return noopStartupPageRepository(); }
     @Bean public SensitiveWordRepository sensitiveWordRepository() { return noopSensitiveWordRepository(); }
     @Bean public AppVersionRepository appVersionRepository() { return noopAppVersionRepository(); }
-    @Bean public OutboxRepository outboxRepository() { return noopOutboxRepository(); }
+    @Bean public OutboxRepository operationOutboxRepository() { return noopOutboxRepository(); }
 
     private BannerRepository noopBannerRepository() {
         return new BannerRepository() {

@@ -1,11 +1,10 @@
 package com.novaplay.module.social.application.service;
 
 import com.novaplay.module.social.api.dto.*;
+import com.novaplay.module.social.domain.gateway.SocialCacheGateway;
 import com.novaplay.module.social.domain.model.Post;
 import com.novaplay.module.social.domain.model.Topic;
-import com.novaplay.module.social.domain.repository.FollowRepository;
-import com.novaplay.module.social.domain.repository.PostRepository;
-import com.novaplay.module.social.domain.repository.TopicRepository;
+import com.novaplay.module.social.domain.repository.*;
 import com.novaplay.module.social.domain.service.PostDomainService;
 import com.novaplay.module.social.domain.service.TopicDomainService;
 import lombok.RequiredArgsConstructor;
@@ -21,30 +20,42 @@ public class SocialStatisticsApplicationService {
     private final FollowRepository followRepository;
     private final PostRepository postRepository;
     private final TopicRepository topicRepository;
+    private final CommentRepository commentRepository;
+    private final LikeRepository likeRepository;
+    private final SocialCacheGateway cacheGateway;
 
     public PostStatisticsDTO getPostStatistics(GetPostStatisticsQuery query) {
-        Post post = postDomainService.require(query.getPostId());
-        PostStatisticsDTO dto = new PostStatisticsDTO();
-        dto.setPostId(post.getId()); dto.setLikeCount(post.getLikeCount());
-        dto.setCommentCount(post.getCommentCount()); dto.setFavoriteCount(post.getFavoriteCount());
-        dto.setShareCount(post.getShareCount()); dto.setViewCount(post.getViewCount());
-        return dto;
+        return cacheGateway.getPostStatistics(query.getPostId()).orElseGet(() -> {
+            Post post = postDomainService.require(query.getPostId());
+            PostStatisticsDTO dto = new PostStatisticsDTO();
+            dto.setPostId(post.getId()); dto.setLikeCount(post.getLikeCount());
+            dto.setCommentCount(post.getCommentCount()); dto.setFavoriteCount(post.getFavoriteCount());
+            dto.setShareCount(post.getShareCount()); dto.setViewCount(post.getViewCount());
+            cacheGateway.putPostStatistics(query.getPostId(), dto);
+            return dto;
+        });
     }
 
     public UserSocialStatisticsDTO getUserSocialStatistics(GetUserSocialStatisticsQuery query) {
-        UserSocialStatisticsDTO dto = new UserSocialStatisticsDTO();
-        dto.setUserId(query.getUserId());
-        dto.setFollowingCount(followRepository.countFollowing(query.getUserId(), null));
-        dto.setFollowersCount(followRepository.countFollowers("USER", query.getUserId()));
-        dto.setPostCount(postRepository.countByAuthor(query.getUserId(), "PUBLISHED"));
-        return dto;
+        return cacheGateway.getUserStatistics(query.getUserId()).orElseGet(() -> {
+            UserSocialStatisticsDTO dto = new UserSocialStatisticsDTO();
+            dto.setUserId(query.getUserId());
+            dto.setFollowingCount(followRepository.countFollowing(query.getUserId(), null));
+            dto.setFollowersCount(followRepository.countFollowers("USER", query.getUserId()));
+            dto.setPostCount(postRepository.countByAuthor(query.getUserId(), "PUBLISHED"));
+            cacheGateway.putUserStatistics(query.getUserId(), dto);
+            return dto;
+        });
     }
 
     public TopicStatisticsDTO getTopicStatistics(GetTopicStatisticsQuery query) {
-        Topic topic = topicDomainService.require(query.getTopicId());
-        TopicStatisticsDTO dto = new TopicStatisticsDTO();
-        dto.setTopicId(topic.getId()); dto.setPostCount(topic.getPostCount()); dto.setHeatScore(topic.getHeatScore());
-        return dto;
+        return cacheGateway.getTopicStatistics(query.getTopicId()).orElseGet(() -> {
+            Topic topic = topicDomainService.require(query.getTopicId());
+            TopicStatisticsDTO dto = new TopicStatisticsDTO();
+            dto.setTopicId(topic.getId()); dto.setPostCount(topic.getPostCount()); dto.setHeatScore(topic.getHeatScore());
+            cacheGateway.putTopicStatistics(query.getTopicId(), dto);
+            return dto;
+        });
     }
 
     public FollowStatisticsDTO getFollowStatistics(GetFollowStatisticsQuery query) {
@@ -60,7 +71,9 @@ public class SocialStatisticsApplicationService {
         dto.setTopicCount(topicRepository.countByStatus(null));
         dto.setPublishedPostCount(postRepository.countPublished(null, null));
         dto.setPostCount(dto.getPublishedPostCount());
-        dto.setCommentCount(0L); dto.setLikeCount(0L); dto.setFollowCount(0L);
+        dto.setCommentCount(commentRepository.countAll());
+        dto.setLikeCount(likeRepository.countAll());
+        dto.setFollowCount(followRepository.countAll());
         return dto;
     }
 }

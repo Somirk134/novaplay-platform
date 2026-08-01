@@ -37,7 +37,6 @@ class ReviewApplicationServiceTest {
     @Mock private ReviewAppendRepository appendRepository;
     @Mock private ReviewReplyRepository replyRepository;
     @Mock private ReviewLikeRepository likeRepository;
-    @Mock private ReviewReportRepository reportRepository;
     @Mock private ReviewDomainService reviewDomainService;
     @Mock private ReviewCacheGateway cacheGateway;
     @Mock private DomainEventPublisher eventPublisher;
@@ -45,7 +44,7 @@ class ReviewApplicationServiceTest {
 
     private ReviewApplicationService service() {
         return new ReviewApplicationService(reviewRepository, dimensionRepository, tagRepository,
-                mediaRepository, appendRepository, replyRepository, likeRepository, reportRepository,
+                mediaRepository, appendRepository, replyRepository, likeRepository,
                 reviewDomainService, cacheGateway, eventPublisher, clock);
     }
 

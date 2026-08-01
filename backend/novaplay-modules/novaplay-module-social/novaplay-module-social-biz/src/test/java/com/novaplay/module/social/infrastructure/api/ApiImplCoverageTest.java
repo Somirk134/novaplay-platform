@@ -68,7 +68,12 @@ class ApiImplCoverageTest {
         when(queryApplicationService.getPost(any())).thenReturn(new PostDTO());
         when(queryApplicationService.listPosts(any())).thenReturn(PageResult.of(List.of(), 0, 1, 20));
         when(queryApplicationService.listComments(any())).thenReturn(PageResult.of(List.of(), 0, 1, 20));
-        when(queryApplicationService.getFeed(any())).thenReturn(new CursorPageDTO());
+        CursorPageDTO feedPage = new CursorPageDTO();
+        when(queryApplicationService.getFeed(any())).thenReturn(feedPage);
+        when(queryApplicationService.followingFeed(any())).thenReturn(feedPage);
+        when(queryApplicationService.hotFeed(any())).thenReturn(feedPage);
+        when(queryApplicationService.latestFeed(any())).thenReturn(feedPage);
+        when(queryApplicationService.myFeed(any())).thenReturn(feedPage);
         when(queryApplicationService.topicPosts(any())).thenReturn(PageResult.of(List.of(), 0, 1, 20));
         when(queryApplicationService.listFavorites(any())).thenReturn(PageResult.of(List.of(), 0, 1, 20));
         when(queryApplicationService.listFollowers(any())).thenReturn(PageResult.of(List.of(), 0, 1, 20));

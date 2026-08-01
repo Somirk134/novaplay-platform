@@ -1,5 +1,7 @@
 package com.novaplay.module.governance.config;
 
+import com.novaplay.module.governance.api.dto.ReportDetailDTO;
+import com.novaplay.module.governance.domain.gateway.ReportCacheGateway;
 import com.novaplay.module.governance.domain.model.*;
 import com.novaplay.module.governance.domain.repository.*;
 import org.springframework.context.annotation.Bean;
@@ -76,6 +78,42 @@ public class StandaloneGovernancePersistenceConfiguration {
             @Override public Optional<ReviewLike> findByReviewIdAndUserId(Long reviewId, Long userId) { return Optional.empty(); }
             @Override public boolean exists(Long reviewId, Long userId) { return false; }
             @Override public long countByReviewId(Long reviewId) { return 0L; }
+        };
+    }
+
+    @Bean
+    public ReportRepository reportRepository() {
+        return new ReportRepository() {
+            @Override public Report save(Report report, List<GovOutboxEvent> outboxEvents) { return report; }
+            @Override public void saveOutboxEvents(List<GovOutboxEvent> outboxEvents) { }
+            @Override public Report update(Report report, List<GovOutboxEvent> outboxEvents) { return report; }
+            @Override public Optional<Report> findById(Long reportId) { return Optional.empty(); }
+            @Override public Optional<Report> findByReporterAndTarget(Long reporterId, String targetType, Long targetId) { return Optional.empty(); }
+            @Override public Optional<Report> findActiveByReporterAndTarget(Long reporterId, String targetType, Long targetId) { return Optional.empty(); }
+            @Override public void softDelete(Long reportId) { }
+            @Override public ReportTargetStatistics countByTarget(String targetType, Long targetId) {
+                return new ReportTargetStatistics(0, 0, 0, 0, null);
+            }
+        };
+    }
+
+    @Bean
+    public OutboxRepository governanceOutboxRepository() {
+        return new OutboxRepository() {
+            @Override public GovOutboxEvent save(GovOutboxEvent event) { return event; }
+            @Override public void update(GovOutboxEvent event) { }
+            @Override public List<GovOutboxEvent> findPending(java.time.LocalDateTime before, int limit) { return List.of(); }
+        };
+    }
+
+    @Bean
+    public ReportCacheGateway reportCacheGateway() {
+        return new ReportCacheGateway() {
+            @Override public void evictDetail(Long reportId) { }
+            @Override public void evictPending(String targetType, Long targetId) { }
+            @Override public void evictReviewPending(Long reviewId) { }
+            @Override public void putDetail(ReportDetailDTO detail) { }
+            @Override public Optional<ReportDetailDTO> getDetail(Long reportId) { return Optional.empty(); }
         };
     }
 

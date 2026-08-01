@@ -5,6 +5,8 @@ import com.novaplay.framework.mq.support.QueueFactory;
 import com.novaplay.module.governance.api.event.ReviewEventTopics;
 import com.novaplay.module.governance.domain.gateway.*;
 import com.novaplay.module.governance.domain.repository.ReviewRepository;
+import com.novaplay.module.governance.domain.repository.ReportRepository;
+import com.novaplay.module.governance.domain.service.ReportDomainService;
 import com.novaplay.module.governance.domain.service.ReviewDomainService;
 import com.novaplay.module.governance.infrastructure.mq.ReviewStatisticsConsumer;
 import org.springframework.amqp.core.Binding;
@@ -31,6 +33,11 @@ public class GovernanceModuleConfiguration {
     @ConditionalOnMissingBean
     public Clock governanceClock() {
         return Clock.systemDefaultZone();
+    }
+
+    @Bean
+    public ReportDomainService reportDomainService(ReportRepository reportRepository) {
+        return new ReportDomainService(reportRepository);
     }
 
     @Bean

@@ -1,0 +1,869 @@
+openapi: 3.0.3
+info:
+  title: NovaPlay Social API
+  version: 1.0.0
+  description: Social Domain REST (Freeze §22.7)
+servers:
+  - url: /api/v1
+paths:
+  /post:
+    get:
+      summary: List posts
+      operationId: listPosts
+      tags: [Post]
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/size'
+        - name: authorId
+          in: query
+          schema: { type: integer, format: int64 }
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: topicId
+          in: query
+          schema: { type: integer, format: int64 }
+        - name: visibility
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Post list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultPagePostSummary'
+    post:
+      summary: Create post
+      operationId: createPost
+      tags: [Post]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePostCommand'
+      responses:
+        '200':
+          description: Post ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultLong'
+  /post/{id}:
+    get:
+      summary: Post detail
+      operationId: getPost
+      tags: [Post]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+        - name: viewerId
+          in: query
+          schema: { type: integer, format: int64 }
+      responses:
+        '200':
+          description: Detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultPostDTO'
+    put:
+      summary: Update post
+      operationId: updatePost
+      tags: [Post]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePostCommand'
+      responses:
+        '200':
+          $ref: '#/components/responses/ResultVoid'
+    delete:
+      summary: Delete post
+      operationId: deletePost
+      tags: [Post]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+        - name: operatorId
+          in: query
+          required: true
+          schema: { type: integer, format: int64 }
+        - name: reason
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          $ref: '#/components/responses/ResultVoid'
+  /post/{id}/like:
+    post:
+      summary: Like post
+      operationId: likePost
+      tags: [Post]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+        - name: userId
+          in: query
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        '200':
+          $ref: '#/components/responses/ResultVoid'
+    delete:
+      summary: Unlike post
+      operationId: unlikePost
+      tags: [Post]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+        - name: userId
+          in: query
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        '200':
+          $ref: '#/components/responses/ResultVoid'
+  /post/{id}/report:
+    post:
+      summary: Report post (Governance)
+      operationId: reportPost
+      tags: [Report]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportPostCommand'
+      responses:
+        '200':
+          description: Report ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultLong'
+  /comment:
+    get:
+      summary: List comments
+      operationId: listComments
+      tags: [Comment]
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/size'
+        - name: postId
+          in: query
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        '200':
+          description: Comment list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultPageComment'
+    post:
+      summary: Create comment
+      operationId: createComment
+      tags: [Comment]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCommentCommand'
+      responses:
+        '200':
+          description: Comment ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultLong'
+  /comment/{id}:
+    delete:
+      summary: Delete comment
+      operationId: deleteComment
+      tags: [Comment]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+        - name: operatorId
+          in: query
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        '200':
+          $ref: '#/components/responses/ResultVoid'
+  /comment/{id}/like:
+    post:
+      summary: Like comment
+      operationId: likeComment
+      tags: [Comment]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+        - name: userId
+          in: query
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        '200':
+          $ref: '#/components/responses/ResultVoid'
+  /comment/{id}/report:
+    post:
+      summary: Report comment (Governance)
+      operationId: reportComment
+      tags: [Report]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportCommentCommand'
+      responses:
+        '200':
+          description: Report ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultLong'
+  /feed:
+    get:
+      summary: Query feed
+      operationId: getFeed
+      tags: [Feed]
+      parameters:
+        - name: feedType
+          in: query
+          schema:
+            type: string
+            enum: [FOLLOWING, HOT, LATEST, MY]
+        - name: ownerId
+          in: query
+          schema: { type: integer, format: int64 }
+        - name: cursor
+          in: query
+          schema: { type: string }
+        - name: size
+          in: query
+          schema: { type: integer, default: 20, maximum: 50 }
+      responses:
+        '200':
+          description: Feed page
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultCursorPage'
+  /favorite:
+    get:
+      summary: List favorites
+      operationId: listFavorites
+      tags: [Favorite]
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/size'
+        - name: userId
+          in: query
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        '200':
+          description: Favorite list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultPagePostSummary'
+    post:
+      summary: Favorite post
+      operationId: favoritePost
+      tags: [Favorite]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FavoritePostCommand'
+      responses:
+        '200':
+          $ref: '#/components/responses/ResultVoid'
+    delete:
+      summary: Cancel favorite
+      operationId: cancelFavorite
+      tags: [Favorite]
+      parameters:
+        - name: userId
+          in: query
+          required: true
+          schema: { type: integer, format: int64 }
+        - name: postId
+          in: query
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        '200':
+          $ref: '#/components/responses/ResultVoid'
+  /follow:
+    get:
+      summary: List followers or following
+      operationId: listFollow
+      tags: [Follow]
+      parameters:
+        - name: mode
+          in: query
+          schema:
+            type: string
+            enum: [followers, following]
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/size'
+        - name: followType
+          in: query
+          schema: { type: string, enum: [USER, COMPANION, STUDIO] }
+        - name: targetId
+          in: query
+          schema: { type: integer, format: int64 }
+        - name: followerId
+          in: query
+          schema: { type: integer, format: int64 }
+      responses:
+        '200':
+          description: Follow list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultPageFollow'
+    post:
+      summary: Follow
+      operationId: follow
+      tags: [Follow]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FollowCommand'
+      responses:
+        '200':
+          $ref: '#/components/responses/ResultVoid'
+    delete:
+      summary: Unfollow
+      operationId: unfollow
+      tags: [Follow]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UnfollowCommand'
+      responses:
+        '200':
+          $ref: '#/components/responses/ResultVoid'
+  /topic:
+    get:
+      summary: List topics or hot topics
+      operationId: listTopics
+      tags: [Topic]
+      parameters:
+        - name: hot
+          in: query
+          schema: { type: boolean }
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/size'
+        - name: limit
+          in: query
+          schema: { type: integer }
+        - name: status
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Topic list
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ResultPageTopic'
+                  - $ref: '#/components/schemas/ResultTopicList'
+  /topic/{idOrCode}:
+    get:
+      summary: Topic detail
+      operationId: getTopic
+      tags: [Topic]
+      parameters:
+        - name: idOrCode
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Topic detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultTopicDTO'
+  /admin/post:
+    get:
+      summary: Admin post list
+      operationId: adminListPosts
+      tags: [AdminPost]
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/size'
+        - name: authorId
+          in: query
+          schema: { type: integer, format: int64 }
+        - name: status
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Post list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultPagePostSummary'
+  /admin/post/{id}/publish:
+    post:
+      summary: Publish post
+      operationId: adminPublishPost
+      tags: [AdminPost]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+        - name: operatorId
+          in: query
+          schema: { type: integer, format: int64 }
+      responses:
+        '200':
+          $ref: '#/components/responses/ResultVoid'
+  /admin/post/{id}/hide:
+    post:
+      summary: Hide post
+      operationId: adminHidePost
+      tags: [AdminPost]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+        - name: operatorId
+          in: query
+          schema: { type: integer, format: int64 }
+        - name: reason
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          $ref: '#/components/responses/ResultVoid'
+  /admin/post/{id}:
+    delete:
+      summary: Delete post
+      operationId: adminDeletePost
+      tags: [AdminPost]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+        - name: operatorId
+          in: query
+          schema: { type: integer, format: int64 }
+      responses:
+        '200':
+          $ref: '#/components/responses/ResultVoid'
+  /admin/topic:
+    get:
+      summary: Admin topic list
+      operationId: adminListTopics
+      tags: [AdminTopic]
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/size'
+        - name: status
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Topic list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultPageTopic'
+    post:
+      summary: Create topic
+      operationId: adminCreateTopic
+      tags: [AdminTopic]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTopicCommand'
+      responses:
+        '200':
+          description: Topic ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultLong'
+  /admin/topic/{id}:
+    put:
+      summary: Update topic
+      operationId: adminUpdateTopic
+      tags: [AdminTopic]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTopicCommand'
+      responses:
+        '200':
+          $ref: '#/components/responses/ResultVoid'
+  /admin/topic/{id}/online:
+    post:
+      summary: Online topic
+      operationId: adminOnlineTopic
+      tags: [AdminTopic]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        '200':
+          $ref: '#/components/responses/ResultVoid'
+  /admin/topic/{id}/offline:
+    post:
+      summary: Offline topic
+      operationId: adminOfflineTopic
+      tags: [AdminTopic]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        '200':
+          $ref: '#/components/responses/ResultVoid'
+  /admin/topic/{id}/hot:
+    post:
+      summary: Mark topic hot
+      operationId: adminMarkTopicHot
+      tags: [AdminTopic]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarkTopicHotCommand'
+      responses:
+        '200':
+          $ref: '#/components/responses/ResultVoid'
+  /admin/statistics:
+    get:
+      summary: Admin social statistics
+      operationId: adminStatistics
+      tags: [AdminStatistics]
+      responses:
+        '200':
+          description: Statistics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultSocialAdminStatistics'
+components:
+  parameters:
+    page:
+      name: page
+      in: query
+      schema: { type: integer, default: 1, minimum: 1 }
+    size:
+      name: size
+      in: query
+      schema: { type: integer, default: 20, maximum: 50 }
+  responses:
+    ResultVoid:
+      description: Success
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ResultVoid'
+  schemas:
+    ResultVoid:
+      type: object
+      properties:
+        code: { type: integer }
+        message: { type: string }
+        data: { nullable: true }
+        traceId: { type: string }
+    ResultLong:
+      type: object
+      properties:
+        code: { type: integer }
+        message: { type: string }
+        data: { type: integer, format: int64 }
+        traceId: { type: string }
+    ResultPostDTO:
+      type: object
+      properties:
+        code: { type: integer }
+        message: { type: string }
+        data: { $ref: '#/components/schemas/PostDTO' }
+        traceId: { type: string }
+    ResultPagePostSummary:
+      type: object
+      properties:
+        code: { type: integer }
+        data:
+          type: object
+          properties:
+            list: { type: array, items: { $ref: '#/components/schemas/PostSummaryDTO' } }
+            total: { type: integer, format: int64 }
+            page: { type: integer }
+            size: { type: integer }
+    ResultPageComment:
+      type: object
+      properties:
+        code: { type: integer }
+        data:
+          type: object
+          properties:
+            list: { type: array, items: { $ref: '#/components/schemas/CommentDTO' } }
+            total: { type: integer, format: int64 }
+    ResultCursorPage:
+      type: object
+      properties:
+        code: { type: integer }
+        data: { $ref: '#/components/schemas/CursorPageDTO' }
+    ResultPageTopic:
+      type: object
+      properties:
+        code: { type: integer }
+        data:
+          type: object
+          properties:
+            list: { type: array, items: { $ref: '#/components/schemas/TopicDTO' } }
+            total: { type: integer, format: int64 }
+    ResultTopicList:
+      type: object
+      properties:
+        code: { type: integer }
+        data: { type: array, items: { $ref: '#/components/schemas/TopicDTO' } }
+    ResultTopicDTO:
+      type: object
+      properties:
+        code: { type: integer }
+        data: { $ref: '#/components/schemas/TopicDTO' }
+    ResultPageFollow:
+      type: object
+      properties:
+        code: { type: integer }
+        data:
+          type: object
+          properties:
+            list: { type: array, items: { type: object } }
+            total: { type: integer, format: int64 }
+    ResultSocialAdminStatistics:
+      type: object
+      properties:
+        code: { type: integer }
+        data: { $ref: '#/components/schemas/SocialAdminStatisticsDTO' }
+    CreatePostCommand:
+      type: object
+      required: [authorId, content]
+      properties:
+        authorId: { type: integer, format: int64 }
+        content: { type: string }
+        media: { type: array, items: { $ref: '#/components/schemas/PostMediaDTO' } }
+        visibility: { type: string }
+        gameId: { type: integer, format: int64 }
+        companionId: { type: integer, format: int64 }
+        studioId: { type: integer, format: int64 }
+        topicIds: { type: array, items: { type: integer, format: int64 } }
+        submitAudit: { type: boolean }
+    UpdatePostCommand:
+      type: object
+      properties:
+        operatorId: { type: integer, format: int64 }
+        content: { type: string }
+        visibility: { type: string }
+        media: { type: array, items: { $ref: '#/components/schemas/PostMediaDTO' } }
+        topicIds: { type: array, items: { type: integer, format: int64 } }
+        gameId: { type: integer, format: int64 }
+        companionId: { type: integer, format: int64 }
+        studioId: { type: integer, format: int64 }
+    CreateCommentCommand:
+      type: object
+      required: [postId, userId, content]
+      properties:
+        postId: { type: integer, format: int64 }
+        userId: { type: integer, format: int64 }
+        content: { type: string }
+        parentId: { type: integer, format: int64 }
+        replyToUserId: { type: integer, format: int64 }
+    FavoritePostCommand:
+      type: object
+      required: [userId, postId]
+      properties:
+        userId: { type: integer, format: int64 }
+        postId: { type: integer, format: int64 }
+    FollowCommand:
+      type: object
+      required: [followerId, followType, followTargetId]
+      properties:
+        followerId: { type: integer, format: int64 }
+        followType: { type: string, enum: [USER, COMPANION, STUDIO] }
+        followTargetId: { type: integer, format: int64 }
+    UnfollowCommand:
+      type: object
+      required: [followerId, followType, followTargetId]
+      properties:
+        followerId: { type: integer, format: int64 }
+        followType: { type: string }
+        followTargetId: { type: integer, format: int64 }
+    CreateTopicCommand:
+      type: object
+      required: [topicCode, name]
+      properties:
+        topicCode: { type: string }
+        name: { type: string }
+        description: { type: string }
+        sortOrder: { type: integer }
+    UpdateTopicCommand:
+      type: object
+      properties:
+        name: { type: string }
+        description: { type: string }
+        sortOrder: { type: integer }
+    MarkTopicHotCommand:
+      type: object
+      properties:
+        hotFlag: { type: boolean }
+        sortOrder: { type: integer }
+    ReportPostCommand:
+      type: object
+      required: [reporterId, reportType]
+      properties:
+        reporterId: { type: integer, format: int64 }
+        reportType: { type: string }
+        evidenceOssFileIds: { type: array, items: { type: integer, format: int64 } }
+    ReportCommentCommand:
+      type: object
+      required: [reporterId, reportType]
+      properties:
+        reporterId: { type: integer, format: int64 }
+        reportType: { type: string }
+        evidenceOssFileIds: { type: array, items: { type: integer, format: int64 } }
+    PostDTO:
+      type: object
+      properties:
+        postId: { type: integer, format: int64 }
+        authorId: { type: integer, format: int64 }
+        content: { type: string }
+        status: { type: string }
+        visibility: { type: string }
+        auditStatus: { type: string }
+        likeCount: { type: integer, format: int64 }
+        commentCount: { type: integer, format: int64 }
+        favoriteCount: { type: integer, format: int64 }
+        publishedAt: { type: string, format: date-time }
+        createdAt: { type: string, format: date-time }
+    PostSummaryDTO:
+      type: object
+      properties:
+        postId: { type: integer, format: int64 }
+        authorId: { type: integer, format: int64 }
+        content: { type: string }
+        status: { type: string }
+        likeCount: { type: integer, format: int64 }
+        commentCount: { type: integer, format: int64 }
+        publishedAt: { type: string, format: date-time }
+    PostMediaDTO:
+      type: object
+      properties:
+        mediaType: { type: string }
+        url: { type: string }
+        width: { type: integer }
+        height: { type: integer }
+    CommentDTO:
+      type: object
+      properties:
+        commentId: { type: integer, format: int64 }
+        postId: { type: integer, format: int64 }
+        userId: { type: integer, format: int64 }
+        content: { type: string }
+        likeCount: { type: integer, format: int64 }
+        createdAt: { type: string, format: date-time }
+    CursorPageDTO:
+      type: object
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/FeedItemDTO' } }
+        hasMore: { type: boolean }
+        nextCursor: { type: string }
+    FeedItemDTO:
+      type: object
+      properties:
+        postId: { type: integer, format: int64 }
+        authorId: { type: integer, format: int64 }
+        score: { type: integer, format: int64 }
+        publishedAt: { type: string, format: date-time }
+    TopicDTO:
+      type: object
+      properties:
+        topicId: { type: integer, format: int64 }
+        topicCode: { type: string }
+        name: { type: string }
+        status: { type: string }
+        hotFlag: { type: boolean }
+        postCount: { type: integer, format: int64 }
+        heatScore: { type: integer, format: int64 }
+    SocialAdminStatisticsDTO:
+      type: object
+      properties:
+        postCount: { type: integer, format: int64 }
+        publishedPostCount: { type: integer, format: int64 }
+        commentCount: { type: integer, format: int64 }
+        likeCount: { type: integer, format: int64 }
+        followCount: { type: integer, format: int64 }
+        topicCount: { type: integer, format: int64 }

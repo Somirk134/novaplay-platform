@@ -11,4 +11,5 @@ import lombok.EqualsAndHashCode;
 public class GovReportEvidenceDO extends BaseEntity {
     private Long reportId;
     private Long ossFileId;
+    private Integer sortOrder;
 }

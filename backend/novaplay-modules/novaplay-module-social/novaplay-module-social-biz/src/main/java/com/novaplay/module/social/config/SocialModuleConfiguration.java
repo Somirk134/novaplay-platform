@@ -76,5 +76,25 @@ public class SocialModuleConfiguration {
                     .to(new TopicExchange(SocialMqConstants.SOCIAL_EXCHANGE, true, false))
                     .with("social.post.deleted");
         }
+        @Bean public Binding feedCommentCreatedBinding(Queue socialFeedProjectionQueue) {
+            return BindingBuilder.bind(socialFeedProjectionQueue)
+                    .to(new TopicExchange(SocialMqConstants.SOCIAL_EXCHANGE, true, false))
+                    .with("social.comment.created");
+        }
+        @Bean public Binding feedCommentDeletedBinding(Queue socialFeedProjectionQueue) {
+            return BindingBuilder.bind(socialFeedProjectionQueue)
+                    .to(new TopicExchange(SocialMqConstants.SOCIAL_EXCHANGE, true, false))
+                    .with("social.comment.deleted");
+        }
+        @Bean public Binding feedLikeChangedBinding(Queue socialFeedProjectionQueue) {
+            return BindingBuilder.bind(socialFeedProjectionQueue)
+                    .to(new TopicExchange(SocialMqConstants.SOCIAL_EXCHANGE, true, false))
+                    .with("social.like.changed");
+        }
+        @Bean public Binding feedFollowChangedBinding(Queue socialFeedProjectionQueue) {
+            return BindingBuilder.bind(socialFeedProjectionQueue)
+                    .to(new TopicExchange(SocialMqConstants.SOCIAL_EXCHANGE, true, false))
+                    .with("social.follow.changed");
+        }
     }
 }

@@ -12,6 +12,7 @@ public interface FollowRepository {
     long countFollowers(String followType, Long targetId);
     List<Follow> findFollowing(Long followerId, String followType, int offset, int limit);
     long countFollowing(Long followerId, String followType);
+    long countAll();
     Follow save(Follow follow);
     void update(Follow follow);
 

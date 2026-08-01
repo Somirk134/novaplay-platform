@@ -36,6 +36,13 @@ public class SocialInboundApplicationService {
             case "HotKeywordUpdated", "search.hot.updated" -> log.debug("HotKeywordUpdated noop consumed");
             case "PostPublished", "social.post.published" -> feedApplicationService.projectPostPublished(asLong(payload.get("postId")));
             case "PostDeleted", "social.post.deleted" -> feedApplicationService.projectPostDeleted(asLong(payload.get("postId")));
+            case "LikeChanged", "social.like.changed" -> feedApplicationService.projectLikeChanged(
+                    asString(payload.get("targetType")), asLong(payload.get("targetId")));
+            case "CommentCreated", "social.comment.created" -> feedApplicationService.projectCommentChanged(asLong(payload.get("postId")));
+            case "CommentDeleted", "social.comment.deleted" -> feedApplicationService.projectCommentChanged(asLong(payload.get("postId")));
+            case "FollowChanged", "social.follow.changed" -> feedApplicationService.projectFollowChanged(
+                    asLong(payload.get("followerId")), asString(payload.get("followType")),
+                    asLong(payload.get("followTargetId")), asBoolean(payload.get("followed")));
             default -> log.debug("Unhandled social inbound eventType={}", eventType);
         }
     }
@@ -65,5 +72,15 @@ public class SocialInboundApplicationService {
         if (v == null) return null;
         if (v instanceof Number n) return n.longValue();
         return Long.parseLong(v.toString());
+    }
+
+    private String asString(Object v) {
+        return v == null ? null : v.toString();
+    }
+
+    private boolean asBoolean(Object v) {
+        if (v == null) return false;
+        if (v instanceof Boolean b) return b;
+        return Boolean.parseBoolean(v.toString());
     }
 }

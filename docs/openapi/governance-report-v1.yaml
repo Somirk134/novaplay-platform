@@ -1,0 +1,329 @@
+openapi: 3.0.3
+info:
+  title: NovaPlay Governance Report API
+  version: 1.0.0
+  description: Governance Report SubDomain REST (Freeze §23.6)
+servers:
+  - url: /api/v1
+paths:
+  /report:
+    post:
+      summary: Create report
+      operationId: createReport
+      tags: [Report]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateReportRequest'
+      responses:
+        '200':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultCreateReportResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/DuplicateReport'
+  /report/{id}:
+    get:
+      summary: Query report detail
+      operationId: queryReport
+      tags: [Report]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultReportDetailDTO'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      summary: Cancel report (PENDING only)
+      operationId: cancelReport
+      tags: [Report]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: reporterId
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Cancelled or no-op
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultVoid'
+        '409':
+          $ref: '#/components/responses/CancelForbidden'
+  /report/statistics:
+    get:
+      summary: Target report statistics
+      operationId: queryReportStatistics
+      tags: [Report]
+      parameters:
+        - name: targetType
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [REVIEW, POST, COMMENT]
+        - name: targetId
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Statistics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultReportStatisticsDTO'
+  /review/report:
+    post:
+      summary: Report review (Freeze §23.6.2 compatible Adapter path)
+      operationId: reportReview
+      tags: [ReviewReport]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportReviewRequestDTO'
+      responses:
+        '200':
+          description: Report ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultLong'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/DuplicateReport'
+  /reviews/{id}/report:
+    post:
+      summary: Report review (legacy path kept for zero caller change)
+      operationId: reportReviewById
+      tags: [ReviewReport]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportReviewRequestDTO'
+      responses:
+        '200':
+          description: Report ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultLong'
+components:
+  schemas:
+    CreateReportRequest:
+      type: object
+      required: [targetType, targetId, reportType, reporterId]
+      properties:
+        targetType:
+          type: string
+          description: gov.target_type
+        targetId:
+          type: integer
+          format: int64
+        reportType:
+          type: string
+          description: report.type
+        reason:
+          type: string
+        reporterId:
+          type: integer
+          format: int64
+        evidence:
+          type: array
+          items:
+            type: integer
+            format: int64
+    CreateReportResponse:
+      type: object
+      properties:
+        reportId:
+          type: integer
+          format: int64
+        status:
+          type: string
+        targetType:
+          type: string
+        targetId:
+          type: integer
+          format: int64
+        createdAt:
+          type: string
+          format: date-time
+    ReportDetailDTO:
+      type: object
+      properties:
+        reportId:
+          type: integer
+          format: int64
+        targetType:
+          type: string
+        targetId:
+          type: integer
+          format: int64
+        reportType:
+          type: string
+        reason:
+          type: string
+        reporterId:
+          type: integer
+          format: int64
+        evidence:
+          type: array
+          items:
+            type: integer
+            format: int64
+        status:
+          type: string
+        result:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        closedAt:
+          type: string
+          format: date-time
+    ReportStatisticsDTO:
+      type: object
+      properties:
+        targetType:
+          type: string
+        targetId:
+          type: integer
+          format: int64
+        pendingCount:
+          type: integer
+          format: int64
+        inReviewCount:
+          type: integer
+          format: int64
+        closedCount:
+          type: integer
+          format: int64
+        acceptedCount:
+          type: integer
+          format: int64
+        lastReportedAt:
+          type: string
+          format: date-time
+    ReportReviewRequestDTO:
+      type: object
+      required: [reviewId, reporterId, reportType]
+      properties:
+        reviewId:
+          type: integer
+          format: int64
+        reporterId:
+          type: integer
+          format: int64
+        reportType:
+          type: string
+        evidenceOssFileIds:
+          type: array
+          items:
+            type: integer
+            format: int64
+    ErrorCodes:
+      type: object
+      description: |
+        GOV_REPORT_TARGET_TYPE_INVALID (400),
+        GOV_REPORT_TYPE_INVALID (400),
+        GOV_REPORT_DUPLICATE (409),
+        GOV_REPORT_NOT_FOUND (404),
+        GOV_REPORT_CANCEL_FORBIDDEN (409),
+        GOV_REPORT_STATUS_INVALID (409)
+    ResultCreateReportResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+        data:
+          $ref: '#/components/schemas/CreateReportResponse'
+    ResultReportDetailDTO:
+      type: object
+      properties:
+        code:
+          type: integer
+        data:
+          $ref: '#/components/schemas/ReportDetailDTO'
+    ResultReportStatisticsDTO:
+      type: object
+      properties:
+        code:
+          type: integer
+        data:
+          $ref: '#/components/schemas/ReportStatisticsDTO'
+    ResultLong:
+      type: object
+      properties:
+        code:
+          type: integer
+        data:
+          type: integer
+          format: int64
+    ResultVoid:
+      type: object
+      properties:
+        code:
+          type: integer
+    ErrorBody:
+      type: object
+      properties:
+        code:
+          type: integer
+        message:
+          type: string
+  responses:
+    BadRequest:
+      description: GOV_REPORT_TARGET_TYPE_INVALID or GOV_REPORT_TYPE_INVALID
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorBody'
+    NotFound:
+      description: GOV_REPORT_NOT_FOUND
+    DuplicateReport:
+      description: GOV_REPORT_DUPLICATE
+    CancelForbidden:
+      description: GOV_REPORT_CANCEL_FORBIDDEN

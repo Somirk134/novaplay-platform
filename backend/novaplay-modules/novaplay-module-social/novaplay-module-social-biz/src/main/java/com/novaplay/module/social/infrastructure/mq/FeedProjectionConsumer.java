@@ -27,8 +27,16 @@ public class FeedProjectionConsumer extends AbstractEventConsumer<FeedProjection
     protected void handleEvent(EventEnvelope<Payload> envelope) {
         if (envelope.getPayload() == null) return;
         Map<String, Object> map = new HashMap<>();
-        map.put("postId", envelope.getPayload().getPostId());
-        map.put("authorId", envelope.getPayload().getAuthorId());
+        Payload p = envelope.getPayload();
+        map.put("postId", p.getPostId());
+        map.put("authorId", p.getAuthorId());
+        map.put("userId", p.getUserId());
+        map.put("targetType", p.getTargetType());
+        map.put("targetId", p.getTargetId());
+        map.put("followerId", p.getFollowerId());
+        map.put("followType", p.getFollowType());
+        map.put("followTargetId", p.getFollowTargetId());
+        map.put("followed", p.getFollowed());
         inboundService.handleInbound(envelope.getEventType(), envelope.getEventId(), map);
     }
 
@@ -36,5 +44,12 @@ public class FeedProjectionConsumer extends AbstractEventConsumer<FeedProjection
     public static class Payload {
         private Long postId;
         private Long authorId;
+        private Long userId;
+        private String targetType;
+        private Long targetId;
+        private Long followerId;
+        private String followType;
+        private Long followTargetId;
+        private Boolean followed;
     }
 }

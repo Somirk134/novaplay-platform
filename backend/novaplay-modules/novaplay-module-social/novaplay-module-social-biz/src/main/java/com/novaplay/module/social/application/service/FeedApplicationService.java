@@ -37,16 +37,20 @@ public class FeedApplicationService {
     public CursorPageDTO query(GetFeedQuery query) {
         String feedType = query.getFeedType() == null ? FeedType.LATEST.name() : query.getFeedType();
         Long ownerId = query.getOwnerId() == null ? 0L : query.getOwnerId();
-        int size = query.getSize() == null ? 20 : Math.min(query.getSize(), 50);
-        Long cursor = query.getCursor() == null || query.getCursor().isBlank() ? null : Long.parseLong(query.getCursor());
-        List<FeedItem> items = feedProjectionRepository.findFeed(feedType, ownerId, cursor, size + 1);
-        boolean hasMore = items.size() > size;
-        if (hasMore) items = items.subList(0, size);
-        CursorPageDTO page = new CursorPageDTO();
-        page.setItems(items.stream().map(SocialAssembler::toFeedDTO).toList());
-        page.setHasMore(hasMore);
-        if (!items.isEmpty()) page.setNextCursor(String.valueOf(items.get(items.size() - 1).getScore()));
-        return page;
+        String cacheKey = feedType + ":" + ownerId + ":" + query.getCursor() + ":" + query.getSize();
+        return cacheGateway.getFeed(cacheKey).orElseGet(() -> {
+            int size = query.getSize() == null ? 20 : Math.min(query.getSize(), 50);
+            Long cursor = query.getCursor() == null || query.getCursor().isBlank() ? null : Long.parseLong(query.getCursor());
+            List<FeedItem> items = feedProjectionRepository.findFeed(feedType, ownerId, cursor, size + 1);
+            boolean hasMore = items.size() > size;
+            if (hasMore) items = items.subList(0, size);
+            CursorPageDTO page = new CursorPageDTO();
+            page.setItems(items.stream().map(SocialAssembler::toFeedDTO).toList());
+            page.setHasMore(hasMore);
+            if (!items.isEmpty()) page.setNextCursor(String.valueOf(items.get(items.size() - 1).getScore()));
+            cacheGateway.putFeed(cacheKey, page);
+            return page;
+        });
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -56,7 +60,7 @@ public class FeedApplicationService {
         long score = post.getPublishedAt() == null ? System.currentTimeMillis()
                 : post.getPublishedAt().atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
         upsert(FeedType.LATEST, 0L, post, score);
-        upsert(FeedType.HOT, 0L, post, score + post.getLikeCount() * 1000 + post.getCommentCount() * 500);
+        upsert(FeedType.HOT, 0L, post, hotScore(post));
         upsert(FeedType.MY, post.getAuthorId(), post, score);
         // FOLLOWING: project for followers of author (USER follow type)
         followRepository.findFollowers("USER", post.getAuthorId(), 0, 500).forEach(f ->
@@ -69,6 +73,54 @@ public class FeedApplicationService {
         feedProjectionRepository.deleteByPost(postId);
         cacheGateway.evictFeed(FeedType.LATEST.name(), 0L);
         cacheGateway.evictFeed(FeedType.HOT.name(), 0L);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void projectLikeChanged(String targetType, Long targetId) {
+        if (!"POST".equals(targetType)) return;
+        Post post = postRepository.findById(targetId).orElse(null);
+        if (!PostSpecification.canEnterFeed(post)) return;
+        long score = hotScore(post);
+        feedProjectionRepository.findByKey(FeedType.HOT.name(), 0L, targetId).ifPresent(item -> {
+            upsert(FeedType.HOT, 0L, post, score);
+            notifyFeed(FeedType.HOT, 0L);
+        });
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void projectCommentChanged(Long postId) {
+        Post post = postRepository.findById(postId).orElse(null);
+        if (!PostSpecification.canEnterFeed(post)) return;
+        long score = hotScore(post);
+        feedProjectionRepository.findByKey(FeedType.HOT.name(), 0L, postId).ifPresent(item -> {
+            upsert(FeedType.HOT, 0L, post, score);
+            notifyFeed(FeedType.HOT, 0L);
+        });
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void projectFollowChanged(Long followerId, String followType, Long followTargetId, boolean followed) {
+        if (!"USER".equals(followType) || followerId == null || followTargetId == null) return;
+        if (followed) {
+            postRepository.findByAuthor(followTargetId, "PUBLISHED", 0, 200).forEach(post -> {
+                if (PostSpecification.canEnterFeed(post)) {
+                    long score = post.getPublishedAt() == null ? System.currentTimeMillis()
+                            : post.getPublishedAt().atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
+                    upsert(FeedType.FOLLOWING, followerId, post, score);
+                }
+            });
+        } else {
+            postRepository.findByAuthor(followTargetId, "PUBLISHED", 0, 200).forEach(post ->
+                    feedProjectionRepository.deleteByKey(FeedType.FOLLOWING.name(), followerId, post.getId()));
+            cacheGateway.evictFeed(FeedType.FOLLOWING.name(), followerId);
+        }
+        notifyFeed(FeedType.FOLLOWING, followerId);
+    }
+
+    private long hotScore(Post post) {
+        long base = post.getPublishedAt() == null ? System.currentTimeMillis()
+                : post.getPublishedAt().atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
+        return base + post.getLikeCount() * 1000L + post.getCommentCount() * 500L;
     }
 
     private void upsert(FeedType type, Long ownerId, Post post, long score) {

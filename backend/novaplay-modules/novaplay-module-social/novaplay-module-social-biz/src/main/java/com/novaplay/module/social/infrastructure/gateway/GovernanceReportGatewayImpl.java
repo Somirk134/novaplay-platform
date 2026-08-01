@@ -1,24 +1,32 @@
 package com.novaplay.module.social.infrastructure.gateway;
 
-import com.novaplay.common.exception.BusinessException;
-import com.novaplay.module.social.domain.enums.SocialErrorCode;
+import com.novaplay.module.governance.api.ReportApi;
+import com.novaplay.module.governance.api.dto.CreateReportRequest;
+import com.novaplay.module.governance.api.dto.CreateReportResponse;
 import com.novaplay.module.social.domain.gateway.GovernanceReportGateway;
-import lombok.extern.slf4j.Slf4j;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
+
 import java.util.List;
 
-/**
- * Governance Frozen PL currently exposes ReviewReportApi(reviewId only).
- * POST/COMMENT report requires Governance PL extension — non-blocking Design Gap.
- */
-@Slf4j
 @Component
 @Profile("!standalone")
+@RequiredArgsConstructor
 public class GovernanceReportGatewayImpl implements GovernanceReportGateway {
+
+    private final ReportApi reportApi;
+
     @Override
-    public Long report(String targetType, Long targetId, Long reporterId, String reportType, List<Long> evidenceOssFileIds) {
-        log.warn("Governance report for targetType={} targetId={} unavailable via frozen ReviewReportApi", targetType, targetId);
-        throw new BusinessException(SocialErrorCode.GOVERNANCE_REPORT_UNAVAILABLE);
+    public Long report(String targetType, Long targetId, Long reporterId,
+                       String reportType, List<Long> evidenceOssFileIds) {
+        CreateReportRequest request = new CreateReportRequest();
+        request.setTargetType(targetType);
+        request.setTargetId(targetId);
+        request.setReporterId(reporterId);
+        request.setReportType(reportType);
+        request.setEvidence(evidenceOssFileIds);
+        CreateReportResponse response = reportApi.createReport(request);
+        return response.getReportId();
     }
 }

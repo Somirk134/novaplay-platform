@@ -64,10 +64,18 @@ class ApplicationServicesCoverageTest {
         feedService = new FeedApplicationService(feedProjectionRepository, postRepository, followRepository, cacheGateway, outboxService);
         queryService = new SocialQueryApplicationService(postRepository, commentRepository, likeRepository,
                 favoriteRepository, followRepository, topicRepository, topicRelationRepository,
-                postDomainService, topicDomainService, feedService);
+                postDomainService, topicDomainService, feedService, cacheGateway);
         statsService = new SocialStatisticsApplicationService(postDomainService, topicDomainService,
-                followRepository, postRepository, topicRepository);
+                followRepository, postRepository, topicRepository, commentRepository, likeRepository, cacheGateway);
         inboundService = new SocialInboundApplicationService(cacheGateway, postRepository, followRepository, feedService);
+        lenient().when(cacheGateway.getPost(any())).thenReturn(Optional.empty());
+        lenient().when(cacheGateway.getComments(any())).thenReturn(Optional.empty());
+        lenient().when(cacheGateway.getTopic(any())).thenReturn(Optional.empty());
+        lenient().when(cacheGateway.getTopicHot()).thenReturn(Optional.empty());
+        lenient().when(cacheGateway.getFeed(any())).thenReturn(Optional.empty());
+        lenient().when(cacheGateway.getPostStatistics(any())).thenReturn(Optional.empty());
+        lenient().when(cacheGateway.getUserStatistics(any())).thenReturn(Optional.empty());
+        lenient().when(cacheGateway.getTopicStatistics(any())).thenReturn(Optional.empty());
     }
 
     private Post samplePost() {
@@ -191,7 +199,7 @@ class ApplicationServicesCoverageTest {
             setPostId(10L); setReporterId(1L); setReportType("SPAM");
         }}));
         when(governanceReportGateway.report(any(), any(), any(), any(), any()))
-                .thenThrow(new BusinessException(SocialErrorCode.GOVERNANCE_REPORT_UNAVAILABLE));
+                .thenThrow(new BusinessException(SocialErrorCode.PERMISSION_DENIED));
         assertThrows(BusinessException.class, () -> socialService.reportPost(new ReportPostCommand() {{
             setPostId(10L); setReporterId(1L); setReportType("SPAM");
         }}));
@@ -247,6 +255,13 @@ class ApplicationServicesCoverageTest {
         when(feedProjectionRepository.upsert(any())).thenAnswer(inv -> inv.getArgument(0));
         feedService.projectPostPublished(10L);
         feedService.projectPostDeleted(10L);
+        when(feedProjectionRepository.findByKey(eq("HOT"), eq(0L), eq(10L)))
+                .thenReturn(Optional.of(FeedItem.of(FeedType.HOT, 0L, 10L, 1L, 100L, LocalDateTime.now())));
+        feedService.projectLikeChanged("POST", 10L);
+        feedService.projectCommentChanged(10L);
+        when(postRepository.findByAuthor(eq(1L), eq("PUBLISHED"), anyInt(), anyInt())).thenReturn(List.of(published));
+        feedService.projectFollowChanged(9L, "USER", 1L, true);
+        feedService.projectFollowChanged(9L, "USER", 1L, false);
 
         when(postRepository.findByAuthor(any(), any(), anyInt(), anyInt())).thenReturn(List.of(published));
         when(postRepository.countByAuthor(any(), any())).thenReturn(1L);
@@ -295,7 +310,11 @@ class ApplicationServicesCoverageTest {
         assertNotNull(statsService.getFollowStatistics(new GetFollowStatisticsQuery() {{ setFollowType("USER"); setTargetId(1L); }}));
         when(topicRepository.countByStatus(isNull())).thenReturn(1L);
         when(postRepository.countPublished(isNull(), isNull())).thenReturn(2L);
+        when(commentRepository.countAll()).thenReturn(5L);
+        when(likeRepository.countAll()).thenReturn(8L);
+        when(followRepository.countAll()).thenReturn(3L);
         assertEquals(2L, statsService.getAdminStatistics().getPublishedPostCount());
+        assertEquals(5L, statsService.getAdminStatistics().getCommentCount());
 
         when(cacheGateway.tryMarkMqProcessed("e1")).thenReturn(true);
         inboundService.handleInbound("user.disabled", "e1", java.util.Map.of("userId", 1L));
@@ -308,6 +327,9 @@ class ApplicationServicesCoverageTest {
         inboundService.handleInbound("search.hot.updated", "e6", java.util.Map.of());
         inboundService.handleInbound("social.post.published", "e7", java.util.Map.of("postId", 10L));
         inboundService.handleInbound("social.post.deleted", "e8", java.util.Map.of("postId", 10L));
+        inboundService.handleInbound("social.like.changed", "e11", java.util.Map.of("targetType", "POST", "targetId", 10L));
+        inboundService.handleInbound("social.comment.created", "e12", java.util.Map.of("postId", 10L));
+        inboundService.handleInbound("social.follow.changed", "e13", java.util.Map.of("followerId", 9L, "followType", "USER", "followTargetId", 1L, "followed", true));
         inboundService.handleInbound("unknown", "e9", java.util.Map.of());
         inboundService.handleInbound(null, "e10", java.util.Map.of());
     }

@@ -30,7 +30,6 @@ public class ReviewApplicationService {
     private final ReviewAppendRepository appendRepository;
     private final ReviewReplyRepository replyRepository;
     private final ReviewLikeRepository likeRepository;
-    private final ReviewReportRepository reportRepository;
     private final ReviewDomainService reviewDomainService;
     private final ReviewCacheGateway cacheGateway;
     private final DomainEventPublisher eventPublisher;
@@ -117,22 +116,6 @@ public class ReviewApplicationService {
         cacheGateway.evictLike(cmd.getReviewId(), cmd.getUserId());
         cacheGateway.evictDetail(cmd.getReviewId());
         eventPublisher.publish(new ReviewLikedEvent(cmd.getReviewId(), cmd.getUserId(), false, review.getLikeCount()));
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public Long report(ReportReviewCommand cmd) {
-        requireReview(cmd.getReviewId());
-        if (reportRepository.findByReviewAndReporter(cmd.getReviewId(), cmd.getReporterId()).isPresent()) {
-            throw new BusinessException(ReviewErrorCode.DUPLICATE_REPORT);
-        }
-        ReportType reportType = ReportType.valueOf(cmd.getReportType());
-        ReviewReport report = ReviewReport.create(cmd.getReporterId(), cmd.getReviewId(),
-                reportType, cmd.getEvidenceOssFileIds());
-        report = reportRepository.save(report);
-        cacheGateway.evictReportPending(cmd.getReviewId());
-        eventPublisher.publish(new ReviewReportedEvent(cmd.getReviewId(), report.getId(),
-                cmd.getReporterId(), reportType.name()));
-        return report.getId();
     }
 
     @Transactional(rollbackFor = Exception.class)

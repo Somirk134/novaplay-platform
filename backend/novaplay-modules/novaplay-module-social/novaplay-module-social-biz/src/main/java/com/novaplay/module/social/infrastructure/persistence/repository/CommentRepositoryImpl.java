@@ -35,6 +35,9 @@ public class CommentRepositoryImpl implements CommentRepository {
         return mapper.selectCount(Wrappers.lambdaQuery(SocialPostCommentDO.class)
                 .eq(SocialPostCommentDO::getPostId, postId).eq(SocialPostCommentDO::getDeleted, 0));
     }
+    @Override public long countAll() {
+        return mapper.selectCount(Wrappers.lambdaQuery(SocialPostCommentDO.class).eq(SocialPostCommentDO::getDeleted, 0));
+    }
     @Override public Comment save(Comment comment) {
         SocialPostCommentDO row = SocialPersistenceConverter.toCommentDO(comment);
         mapper.insert(row);

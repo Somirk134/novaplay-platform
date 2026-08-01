@@ -13,5 +13,10 @@ public class GovReportDO extends BaseEntity {
     private String targetType;
     private Long targetId;
     private String reportType;
+    private String reason;
     private String status;
+    private String result;
+    private java.time.LocalDateTime closedAt;
+    private Long operatorId;
+    private String extJson;
 }
