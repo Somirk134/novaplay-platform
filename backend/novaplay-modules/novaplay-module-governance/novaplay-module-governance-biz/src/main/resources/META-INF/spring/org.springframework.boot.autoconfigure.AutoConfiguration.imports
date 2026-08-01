@@ -1,1 +1,2 @@
 com.novaplay.module.governance.config.GovernanceModuleConfiguration
+com.novaplay.module.governance.config.StandaloneGovernancePersistenceConfiguration

@@ -1,11 +1,14 @@
 package com.novaplay.module.order.infrastructure.gateway;
 
 import com.novaplay.module.order.domain.gateway.WalletGateway;
+import com.novaplay.module.wallet.api.WalletApi;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.stereotype.Component;
 
 @Slf4j
-@Component("orderWalletGateway")
+@Component
+@ConditionalOnMissingBean(WalletApi.class)
 public class OrderStubWalletGateway implements WalletGateway {
 
     @Override
