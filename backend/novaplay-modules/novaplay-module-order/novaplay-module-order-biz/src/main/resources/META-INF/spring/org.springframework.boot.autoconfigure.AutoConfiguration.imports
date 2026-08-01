@@ -1,1 +1,2 @@
 com.novaplay.module.order.config.OrderModuleConfiguration
+com.novaplay.module.order.config.StandaloneOrderPersistenceConfiguration
