@@ -38,7 +38,8 @@ public class MarketingQueryApplicationService {
         int offset = (page - 1) * size;
         List<UserCoupon> coupons = userCouponRepository.findByUserId(query.getUserId(), query.getStatus(), offset, size);
         List<UserCouponDTO> list = coupons.stream().map(MarketingAssembler::toUserCouponDTO).toList();
-        return PageResult.of(list, list.size(), page, size);
+        long total = userCouponRepository.countByUserId(query.getUserId(), query.getStatus());
+        return PageResult.of(list, total, page, size);
     }
 
     public UserCouponDTO getUserCoupon(Long id, Long userId) {
@@ -96,7 +97,8 @@ public class MarketingQueryApplicationService {
         int offset = (page - 1) * size;
         List<Task> tasks = taskRepository.findByTypeAndStatus(query.getTaskType(), query.getStatus(), offset, size);
         List<TaskDTO> list = tasks.stream().map(MarketingAssembler::toTaskDTO).toList();
-        return PageResult.of(list, list.size(), page, size);
+        long total = taskRepository.countByTypeAndStatus(query.getTaskType(), query.getStatus());
+        return PageResult.of(list, total, page, size);
     }
 
     public List<TaskDTO> listTasksForApi(ListTasksQuery query) {
@@ -109,7 +111,8 @@ public class MarketingQueryApplicationService {
         int offset = (page - 1) * size;
         List<TaskRecord> records = taskRecordRepository.findByUserId(query.getUserId(), query.getStatus(), offset, size);
         List<TaskRecordDTO> list = records.stream().map(MarketingAssembler::toTaskRecordDTO).toList();
-        return PageResult.of(list, list.size(), page, size);
+        long total = taskRecordRepository.countByUserId(query.getUserId(), query.getStatus());
+        return PageResult.of(list, total, page, size);
     }
 
     public List<TaskRecordDTO> listUserTaskRecordsForApi(ListUserTaskRecordsQuery query) {
@@ -136,7 +139,8 @@ public class MarketingQueryApplicationService {
         int offset = (page - 1) * size;
         List<InviteRecord> records = inviteRecordRepository.findByInviterId(query.getInviterId(), query.getStatus(), offset, size);
         List<InviteRecordDTO> list = records.stream().map(MarketingAssembler::toInviteRecordDTO).toList();
-        return PageResult.of(list, list.size(), page, size);
+        long total = inviteRecordRepository.countByInviterId(query.getInviterId(), query.getStatus());
+        return PageResult.of(list, total, page, size);
     }
 
     public PointAccountDTO getPointAccount(GetPointAccountQuery query) {
@@ -150,7 +154,8 @@ public class MarketingQueryApplicationService {
         int offset = (page - 1) * size;
         List<PointRecord> records = pointRecordRepository.findByUserId(query.getUserId(), offset, size);
         List<PointRecordDTO> list = records.stream().map(MarketingAssembler::toPointRecordDTO).toList();
-        return PageResult.of(list, list.size(), page, size);
+        long total = pointRecordRepository.countByUserId(query.getUserId());
+        return PageResult.of(list, total, page, size);
     }
 
     public PageResult<CouponTemplateDTO> listCouponTemplates(ListCouponTemplatesQuery query) {
@@ -159,7 +164,8 @@ public class MarketingQueryApplicationService {
         int offset = (page - 1) * size;
         List<CouponTemplate> templates = couponTemplateRepository.findByStatus(query.getStatus(), offset, size);
         List<CouponTemplateDTO> list = templates.stream().map(MarketingAssembler::toCouponTemplateDTO).toList();
-        return PageResult.of(list, list.size(), page, size);
+        long total = couponTemplateRepository.countByStatus(query.getStatus());
+        return PageResult.of(list, total, page, size);
     }
 
     public PageResult<CouponIssueDTO> listCouponIssues(ListCouponIssuesQuery query) {
@@ -168,7 +174,8 @@ public class MarketingQueryApplicationService {
         int offset = (page - 1) * size;
         List<CouponIssue> issues = couponIssueRepository.findByTemplateId(query.getTemplateId(), query.getStatus(), offset, size);
         List<CouponIssueDTO> list = issues.stream().map(MarketingAssembler::toCouponIssueDTO).toList();
-        return PageResult.of(list, list.size(), page, size);
+        long total = couponIssueRepository.countByTemplateId(query.getTemplateId(), query.getStatus());
+        return PageResult.of(list, total, page, size);
     }
 
     public PageResult<MembershipDTO> listMemberships(ListMembershipsQuery query) {
@@ -177,7 +184,8 @@ public class MarketingQueryApplicationService {
         int offset = (page - 1) * size;
         List<Membership> memberships = membershipRepository.findByUserId(query.getUserId(), offset, size);
         List<MembershipDTO> list = memberships.stream().map(MarketingAssembler::toMembershipDTO).toList();
-        return PageResult.of(list, list.size(), page, size);
+        long total = membershipRepository.countByUserId(query.getUserId());
+        return PageResult.of(list, total, page, size);
     }
 
     public PageResult<CheckInRecordDTO> listCheckInRecords(ListCheckInRecordsQuery query) {
@@ -187,6 +195,8 @@ public class MarketingQueryApplicationService {
         List<CheckInRecord> records = checkInRecordRepository.findByUserId(
                 query.getUserId(), query.getCheckinDateFrom(), query.getCheckinDateTo(), offset, size);
         List<CheckInRecordDTO> list = records.stream().map(MarketingAssembler::toCheckInRecordDTO).toList();
-        return PageResult.of(list, list.size(), page, size);
+        long total = checkInRecordRepository.countByUserId(
+                query.getUserId(), query.getCheckinDateFrom(), query.getCheckinDateTo());
+        return PageResult.of(list, total, page, size);
     }
 }

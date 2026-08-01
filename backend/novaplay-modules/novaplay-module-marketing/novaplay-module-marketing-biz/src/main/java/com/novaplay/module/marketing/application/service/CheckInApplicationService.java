@@ -5,6 +5,7 @@ import com.novaplay.module.marketing.api.dto.CheckInRequest;
 import com.novaplay.module.marketing.api.dto.CheckInResponse;
 import com.novaplay.module.marketing.api.event.MarketingEventTopics;
 import com.novaplay.module.marketing.application.assembler.MarketingAssembler;
+import com.novaplay.module.marketing.domain.enums.StatisticsDimension;
 import com.novaplay.module.marketing.domain.event.CheckInCompletedDomainEvent;
 import com.novaplay.module.marketing.domain.factory.CheckInFactory;
 import com.novaplay.module.marketing.domain.gateway.MarketingCacheGateway;
@@ -33,6 +34,7 @@ public class CheckInApplicationService {
     private final MarketingCacheGateway cacheGateway;
     private final OutboxApplicationService outboxService;
     private final DomainEventPublisher eventPublisher;
+    private final StatisticsProjectionService statisticsProjectionService;
 
     @Transactional(rollbackFor = Exception.class)
     public CheckInResponse recordCheckIn(CheckInRequest request) {
@@ -57,6 +59,7 @@ public class CheckInApplicationService {
         payload.put("timestamp", LocalDateTime.now());
         outboxService.enqueue("CheckInCompleted", MarketingEventTopics.CHECKIN_COMPLETED,
                 AGGREGATE_CHECKIN, String.valueOf(record.getId()), payload);
+        statisticsProjectionService.increment(StatisticsDimension.CHECKIN, "ALL", "completed", 1);
 
         cacheGateway.putCheckInMark(request.getUserId(), today, true);
         cacheGateway.putCheckInStreak(request.getUserId(), continuousDays);

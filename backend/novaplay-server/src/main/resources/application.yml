@@ -12,8 +12,8 @@ spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://localhost:3306/novaplay?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
-    username: novaplay
-    password: novaplay123
+    username: admin
+    password: root
     hikari:
       pool-name: NovaPlayHikariPool
       minimum-idle: 2
@@ -24,15 +24,15 @@ spring:
     redis:
       host: localhost
       port: 6379
-      password: novaplay123
+      password: admin123
       database: 0
       timeout: 3000ms
 
   rabbitmq:
     host: localhost
     port: 5672
-    username: novaplay
-    password: novaplay123
+    username: admin
+    password: admin123
     virtual-host: /novaplay
     # Reliability reserved: enable when producers need broker confirms
     # publisher-confirm-type: correlated
@@ -97,8 +97,8 @@ novaplay:
   minio:
     enabled: true
     endpoint: http://localhost:9000
-    access-key: minioadmin
-    secret-key: minioadmin
+    access-key: admin
+    secret-key: admin123
     default-bucket: novaplay
 
 springdoc:

@@ -6,17 +6,17 @@ services:
     ports:
       - "3306:3306"
     environment:
-      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: novaplay
-      MYSQL_USER: novaplay
-      MYSQL_PASSWORD: novaplay123
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: root
       TZ: Asia/Shanghai
     volumes:
       - ./data/mysql:/var/lib/mysql
       - ./middleware/mysql/init:/docker-entrypoint-initdb.d
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot123"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -27,11 +27,11 @@ services:
     restart: unless-stopped
     ports:
       - "6379:6379"
-    command: redis-server --requirepass novaplay123
+    command: redis-server --requirepass admin123
     volumes:
       - ./data/redis:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "-a", "novaplay123", "ping"]
+      test: ["CMD", "redis-cli", "-a", "admin123", "ping"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -44,8 +44,8 @@ services:
       - "5672:5672"
       - "15672:15672"
     environment:
-      RABBITMQ_DEFAULT_USER: novaplay
-      RABBITMQ_DEFAULT_PASS: novaplay123
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin123
       RABBITMQ_DEFAULT_VHOST: /novaplay
     volumes:
       - ./data/rabbitmq:/var/lib/rabbitmq
@@ -101,8 +101,8 @@ services:
       - "9000:9000"
       - "9001:9001"
     environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: minioadmin
+      MINIO_ROOT_USER: admin
+      MINIO_ROOT_PASSWORD: admin123
     command: server /data --console-address ":9001"
     volumes:
       - ./data/minio:/data

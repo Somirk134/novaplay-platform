@@ -32,12 +32,29 @@ public class MarketingOutboxRelay {
             return true;
         } catch (Exception ex) {
             log.error("Failed to relay marketing outbox event {}", event.getEventId(), ex);
-            long delay = event.getRetryCount() >= 2 ? 30 : (event.getRetryCount() == 1 ? 5 : 1);
-            event.markFailed(ex.getMessage(), LocalDateTime.now().plusSeconds(delay));
+            event.markFailed(ex.getMessage(), LocalDateTime.now().plusSeconds(retryDelaySeconds(event.getRetryCount())));
             if (event.getRetryCount() >= 3) {
+                publishToDlq(publisher, event, ex);
                 event.markDead("DLQ after 3 retries: " + ex.getMessage());
             }
             return false;
+        }
+    }
+
+    private long retryDelaySeconds(int currentRetryCount) {
+        return switch (currentRetryCount) {
+            case 0 -> 1L;
+            case 1 -> 5L;
+            default -> 30L;
+        };
+    }
+
+    private void publishToDlq(MqPublisher publisher, MarketingOutboxEvent event, Exception ex) {
+        try {
+            publisher.publish(MarketingMqConstants.DLX, MarketingMqConstants.DLQ,
+                    EventEnvelope.of(event.getEventType(), event.getPayload()));
+        } catch (Exception dlqEx) {
+            log.error("Failed to publish marketing outbox event {} to DLQ", event.getEventId(), dlqEx);
         }
     }
 }

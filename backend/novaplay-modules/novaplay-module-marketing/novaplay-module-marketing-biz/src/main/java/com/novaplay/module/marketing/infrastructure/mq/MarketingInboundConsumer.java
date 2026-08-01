@@ -38,6 +38,16 @@ public class MarketingInboundConsumer extends AbstractEventConsumer<MarketingInb
         map.put("campaignId", p.getCampaignId());
         map.put("balance", p.getBalance());
         map.put("inviteCode", p.getInviteCode());
+        map.put("status", p.getStatus());
+        map.put("templateId", p.getTemplateId());
+        map.put("campaignCode", p.getCampaignCode());
+        map.put("totalCount", p.getTotalCount());
+        map.put("perUserLimit", p.getPerUserLimit());
+        map.put("levelCode", p.getLevelCode());
+        map.put("points", p.getPoints());
+        map.put("growthDelta", p.getGrowthDelta());
+        map.put("rewardPoints", p.getRewardPoints());
+        map.put("giftPoints", p.getGiftPoints());
         inboundService.handleInbound(envelope.getEventType(), envelope.getEventId(), map);
     }
 
@@ -49,5 +59,15 @@ public class MarketingInboundConsumer extends AbstractEventConsumer<MarketingInb
         private Long campaignId;
         private Long balance;
         private String inviteCode;
+        private String status;
+        private Long templateId;
+        private String campaignCode;
+        private Integer totalCount;
+        private Integer perUserLimit;
+        private String levelCode;
+        private Long points;
+        private Integer growthDelta;
+        private Long rewardPoints;
+        private Long giftPoints;
     }
 }

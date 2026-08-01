@@ -18,6 +18,8 @@ public interface InviteRecordRepository {
 
     List<InviteRecord> findByInviterId(Long inviterId, String status, int offset, int limit);
 
+    long countByInviterId(Long inviterId, String status);
+
     InviteRecord save(InviteRecord record);
 
     void update(InviteRecord record);

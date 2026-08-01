@@ -36,6 +36,12 @@ public class CouponIssueRepositoryImpl implements CouponIssueRepository {
         q.orderByDesc(CouponIssueDO::getCreateTime).last("LIMIT " + offset + "," + limit);
         return mapper.selectList(q).stream().map(MarketingPersistenceConverter::toCouponIssue).toList();
     }
+    @Override public long countByTemplateId(Long templateId, String status) {
+        var q = Wrappers.lambdaQuery(CouponIssueDO.class).eq(CouponIssueDO::getTemplateId, templateId)
+                .eq(CouponIssueDO::getDeleted, 0);
+        if (status != null) q.eq(CouponIssueDO::getStatus, status);
+        return mapper.selectCount(q);
+    }
     @Override public List<CouponIssue> findByCampaignId(Long campaignId) {
         return mapper.selectList(Wrappers.lambdaQuery(CouponIssueDO.class)
                         .eq(CouponIssueDO::getCampaignId, campaignId).eq(CouponIssueDO::getDeleted, 0))

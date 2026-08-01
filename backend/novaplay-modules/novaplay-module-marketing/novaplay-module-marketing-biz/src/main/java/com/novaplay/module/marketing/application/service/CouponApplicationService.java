@@ -5,9 +5,11 @@ import com.novaplay.common.exception.BusinessException;
 import com.novaplay.module.marketing.api.dto.*;
 import com.novaplay.module.marketing.api.event.MarketingEventTopics;
 import com.novaplay.module.marketing.application.assembler.MarketingAssembler;
+import com.novaplay.module.marketing.domain.enums.CouponIssueStatus;
 import com.novaplay.module.marketing.domain.enums.CouponTemplateStatus;
 import com.novaplay.module.marketing.domain.enums.MarketingErrorCode;
 import com.novaplay.module.marketing.domain.enums.ScopeType;
+import com.novaplay.module.marketing.domain.enums.StatisticsDimension;
 import com.novaplay.module.marketing.domain.enums.ValidType;
 import com.novaplay.module.marketing.domain.event.CouponClaimedDomainEvent;
 import com.novaplay.module.marketing.domain.event.CouponRedeemedDomainEvent;
@@ -49,6 +51,7 @@ public class CouponApplicationService {
     private final MarketingCacheGateway cacheGateway;
     private final OutboxApplicationService outboxService;
     private final DomainEventPublisher eventPublisher;
+    private final StatisticsProjectionService statisticsProjectionService;
 
     @Transactional(rollbackFor = Exception.class)
     public Long createTemplate(CreateCouponTemplateRequest request) {
@@ -97,11 +100,21 @@ public class CouponApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public Long createIssue(CreateCouponIssueRequest request) {
         couponDomainService.requireTemplate(request.getTemplateId());
-        CouponIssue issue = CouponFactory.createIssue(
-                request.getIssueCode(), request.getTemplateId(),
-                request.getTotalCount() == null ? 0 : request.getTotalCount(),
-                request.getPerUserLimit() == null ? 1 : request.getPerUserLimit(),
-                request.getIssueStartAt(), request.getIssueEndAt());
+        LocalDateTime now = LocalDateTime.now();
+        CouponIssue issue = CouponIssue.builder()
+                .issueCode(request.getIssueCode())
+                .templateId(request.getTemplateId())
+                .campaignId(request.getCampaignId())
+                .channel(request.getChannel())
+                .totalCount(request.getTotalCount() == null ? 0 : request.getTotalCount())
+                .claimedCount(0)
+                .remainingCount(request.getTotalCount() == null ? 0 : request.getTotalCount())
+                .perUserLimit(request.getPerUserLimit() == null ? 1 : request.getPerUserLimit())
+                .issueStartAt(request.getIssueStartAt() == null ? now : request.getIssueStartAt())
+                .issueEndAt(request.getIssueEndAt() == null ? now.plusYears(1) : request.getIssueEndAt())
+                .status(CouponIssueStatus.DRAFT)
+                .build();
+        issue.online();
         issue = issueRepository.save(issue);
         cacheGateway.initCouponStock(issue.getId(), issue.getTotalCount());
         Map<String, Object> payload = issuePayload(issue);
@@ -109,6 +122,21 @@ public class CouponApplicationService {
                 AGGREGATE_ISSUE, String.valueOf(issue.getId()), payload);
         cacheGateway.evictCouponIssue(issue.getId());
         return issue.getId();
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void onlineIssue(Long issueId) {
+        CouponIssue issue = couponDomainService.requireIssue(issueId);
+        if (issue.getStatus() == CouponIssueStatus.ONLINE) {
+            return;
+        }
+        issue.online();
+        issueRepository.update(issue);
+        Map<String, Object> payload = issuePayload(issue);
+        outboxService.enqueue("CouponIssued", MarketingEventTopics.COUPON_ISSUED,
+                AGGREGATE_ISSUE, String.valueOf(issue.getId()), payload);
+        cacheGateway.evictCouponIssue(issue.getId());
+        cacheGateway.evictCouponStock(issue.getId());
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -123,18 +151,24 @@ public class CouponApplicationService {
         if (!cacheGateway.tryDecrCouponStock(request.getIssueId())) {
             throw new BusinessException(MarketingErrorCode.COUPON_STOCK_INSUFFICIENT);
         }
+        boolean dbStockClaimed = false;
+        UserCoupon coupon;
         try {
             issue.claimStock();
             issueRepository.update(issue);
+            dbStockClaimed = true;
+            LocalDateTime expireAt = template.resolveExpireAt(now);
+            coupon = CouponFactory.claimCoupon(request.getUserId(), template.getId(),
+                    issue.getId(), now, expireAt);
+            coupon = userCouponRepository.save(coupon);
         } catch (RuntimeException ex) {
+            if (dbStockClaimed) {
+                issue.releaseStock();
+                issueRepository.update(issue);
+            }
             cacheGateway.incrCouponStock(request.getIssueId());
             throw ex;
         }
-
-        LocalDateTime expireAt = template.resolveExpireAt(now);
-        UserCoupon coupon = CouponFactory.claimCoupon(request.getUserId(), template.getId(),
-                issue.getId(), now, expireAt);
-        coupon = userCouponRepository.save(coupon);
 
         eventPublisher.publish(new CouponClaimedDomainEvent(coupon.getId(), coupon.getUserId(), issue.getId()));
         Map<String, Object> payload = new HashMap<>();
@@ -144,6 +178,8 @@ public class CouponApplicationService {
         payload.put("timestamp", now);
         outboxService.enqueue("CouponClaimed", MarketingEventTopics.COUPON_CLAIMED,
                 AGGREGATE_USER_COUPON, String.valueOf(coupon.getId()), payload);
+        statisticsProjectionService.increment(StatisticsDimension.COUPON, "issue:" + issue.getId(), "claimed", 1);
+        statisticsProjectionService.increment(StatisticsDimension.COUPON, "template:" + template.getId(), "claimed", 1);
         cacheGateway.evictUserCoupons(request.getUserId());
         cacheGateway.evictCouponIssue(issue.getId());
         return MarketingAssembler.toClaimCouponResponse(coupon);
@@ -151,6 +187,13 @@ public class CouponApplicationService {
 
     @Transactional(rollbackFor = Exception.class)
     public void lock(LockCouponRequest request) {
+        cacheGateway.executeWithCouponLock(request.getUserCouponId(), () -> {
+            lockInternal(request);
+            return null;
+        });
+    }
+
+    private void lockInternal(LockCouponRequest request) {
         LocalDateTime now = LocalDateTime.now();
         UserCoupon coupon = couponDomainService.requireUserCoupon(request.getUserCouponId());
         if (!Objects.equals(coupon.getUserId(), request.getUserId())) {
@@ -174,6 +217,10 @@ public class CouponApplicationService {
 
     @Transactional(rollbackFor = Exception.class)
     public RedeemCouponResponse redeem(RedeemCouponRequest request) {
+        return cacheGateway.executeWithCouponLock(request.getUserCouponId(), () -> redeemInternal(request));
+    }
+
+    private RedeemCouponResponse redeemInternal(RedeemCouponRequest request) {
         LocalDateTime now = LocalDateTime.now();
         UserCoupon coupon = couponDomainService.requireUserCoupon(request.getUserCouponId());
         if (!Objects.equals(coupon.getUserId(), request.getUserId())) {
@@ -196,6 +243,9 @@ public class CouponApplicationService {
         payload.put("timestamp", now);
         outboxService.enqueue("CouponRedeemed", MarketingEventTopics.COUPON_REDEEMED,
                 AGGREGATE_USER_COUPON, String.valueOf(coupon.getId()), payload);
+        statisticsProjectionService.increment(StatisticsDimension.COUPON, "issue:" + coupon.getIssueId(), "redeemed", 1);
+        statisticsProjectionService.increment(StatisticsDimension.COUPON, "template:" + coupon.getTemplateId(), "redeemed", 1);
+        statisticsProjectionService.increment(StatisticsDimension.COUPON, "issue:" + coupon.getIssueId(), "total_discount", discount);
         cacheGateway.evictUserCoupons(request.getUserId());
 
         RedeemCouponResponse resp = new RedeemCouponResponse();
@@ -217,14 +267,7 @@ public class CouponApplicationService {
         Set<Long> gameIds = query.getGameId() == null ? Set.of() : Set.of(query.getGameId());
         Set<Long> companionIds = query.getCompanionId() == null ? Set.of() : Set.of(query.getCompanionId());
         try {
-            CouponSpecification.assertApplicable(coupon, orderAmount, gameIds, companionIds, now);
-            if (orderAmount < template.getThresholdAmount()) {
-                dto.setApplicable(false);
-                dto.setReason("Order amount below threshold");
-                dto.setDiscountAmount(0L);
-                dto.setPayAmount(orderAmount);
-                return dto;
-            }
+            CouponSpecification.assertApplicable(coupon, template, orderAmount, gameIds, companionIds, now);
             long discount = calculateDiscount(template, orderAmount);
             dto.setApplicable(true);
             dto.setDiscountAmount(discount);

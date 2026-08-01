@@ -13,6 +13,8 @@ public interface CouponTemplateRepository {
 
     List<CouponTemplate> findByStatus(String status, int offset, int limit);
 
+    long countByStatus(String status);
+
     CouponTemplate save(CouponTemplate template);
 
     void update(CouponTemplate template);

@@ -8,6 +8,8 @@ import com.novaplay.module.marketing.api.dto.GrantMembershipRequest;
 import com.novaplay.module.marketing.api.dto.UpdateMembershipLevelRequest;
 import com.novaplay.module.marketing.api.event.MarketingEventTopics;
 import com.novaplay.module.marketing.domain.enums.GrowthOwnerType;
+import com.novaplay.module.marketing.domain.enums.MembershipStatus;
+import com.novaplay.module.marketing.domain.enums.StatisticsDimension;
 import com.novaplay.module.marketing.domain.event.MembershipChangedDomainEvent;
 import com.novaplay.module.marketing.domain.factory.MembershipFactory;
 import com.novaplay.module.marketing.domain.gateway.MarketingCacheGateway;
@@ -39,6 +41,7 @@ public class MembershipApplicationService {
     private final MarketingCacheGateway cacheGateway;
     private final OutboxApplicationService outboxService;
     private final DomainEventPublisher eventPublisher;
+    private final StatisticsProjectionService statisticsProjectionService;
 
     @Transactional(rollbackFor = Exception.class)
     public Long grant(GrantMembershipRequest request) {
@@ -124,5 +127,17 @@ public class MembershipApplicationService {
         payload.put("timestamp", now);
         outboxService.enqueue("MembershipChanged", MarketingEventTopics.MEMBERSHIP_CHANGED,
                 AGGREGATE_MEMBERSHIP, String.valueOf(membership.getId()), payload);
+        if (membership.getStatus() == MembershipStatus.ACTIVE) {
+            statisticsProjectionService.increment(StatisticsDimension.MEMBERSHIP,
+                    membership.getLevelCode(), "active", 1);
+            statisticsProjectionService.increment(StatisticsDimension.MEMBERSHIP,
+                    membership.getLevelCode(), "new", 1);
+        } else if (membership.getStatus() == MembershipStatus.CANCELLED) {
+            statisticsProjectionService.increment(StatisticsDimension.MEMBERSHIP,
+                    membership.getLevelCode(), "cancelled", 1);
+        } else if (membership.getStatus() == MembershipStatus.EXPIRED) {
+            statisticsProjectionService.increment(StatisticsDimension.MEMBERSHIP,
+                    membership.getLevelCode(), "expired", 1);
+        }
     }
 }

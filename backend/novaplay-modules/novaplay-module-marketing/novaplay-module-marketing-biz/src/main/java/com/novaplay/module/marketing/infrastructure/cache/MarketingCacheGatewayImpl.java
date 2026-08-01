@@ -250,11 +250,24 @@ public class MarketingCacheGatewayImpl implements MarketingCacheGateway {
 
     @Override public boolean tryMarkMqProcessed(String eventId) {
         String key = MarketingCacheKeys.mqIdempotent(eventId);
-        if (cacheService.exists(key)) return false;
+        StringRedisTemplate redis = stringRedisTemplateProvider.getIfAvailable();
+        if (redis != null) {
+            Boolean created = redis.opsForValue().setIfAbsent(key, "1", MarketingCacheKeys.MQ_IDEMPOTENT_TTL);
+            return Boolean.TRUE.equals(created);
+        }
+        return cacheService.get(key, String.class).isEmpty()
+                && markMqProcessedFallback(key);
+    }
+
+    private boolean markMqProcessedFallback(String key) {
+        if (cacheService.exists(key)) {
+            return false;
+        }
         cacheService.set(key, "1", MarketingCacheKeys.MQ_IDEMPOTENT_TTL);
         return true;
     }
 
+    @Override
     public <T> T executeWithCouponLock(Long userCouponId, Supplier<T> action) {
         DistributedLockService lockService = distributedLockServiceProvider.getIfAvailable();
         if (lockService == null) {

@@ -41,6 +41,7 @@ class UserCouponRepositoryImplTest {
 
         when(mapper.selectCount(any())).thenReturn(2L);
         assertThat(repository.countByUserAndIssue(1L, 1L)).isEqualTo(2L);
+        assertThat(repository.countByUserId(1L, CouponStatus.AVAILABLE.name())).isEqualTo(2L);
 
         when(mapper.selectList(any())).thenReturn(List.of(row));
         assertThat(repository.findByUserId(1L, null, 0, 20)).hasSize(1);

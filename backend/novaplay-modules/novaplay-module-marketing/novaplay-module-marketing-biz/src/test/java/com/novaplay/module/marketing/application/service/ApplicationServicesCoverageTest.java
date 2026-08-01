@@ -43,6 +43,15 @@ class ApplicationServicesCoverageTest {
     @Mock MarketingCacheGateway cacheGateway;
     @Mock DomainEventPublisher eventPublisher;
     @Mock OutboxRepository outboxRepository;
+    @Mock StatisticsProjectionService statisticsProjectionService;
+    @Mock TaskApplicationService taskApplicationService;
+    @Mock GrowthApplicationService growthApplicationService;
+    @Mock RewardApplicationService rewardApplicationService;
+    @Mock MembershipApplicationService membershipApplicationService;
+    @Mock PointApplicationService pointApplicationService;
+    @Mock InviteApplicationService inviteApplicationService;
+    @Mock CouponApplicationService couponApplicationService;
+    @Mock CouponIssueRepository couponIssueRepository;
 
     CouponDomainService couponDomainService;
     MembershipDomainService membershipDomainService;
@@ -70,21 +79,25 @@ class ApplicationServicesCoverageTest {
         when(outboxRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         couponService = new CouponApplicationService(templateRepository, issueRepository, userCouponRepository,
-                couponDomainService, cacheGateway, outboxService, eventPublisher);
+                couponDomainService, cacheGateway, outboxService, eventPublisher, statisticsProjectionService);
         membershipService = new MembershipApplicationService(membershipRepository, growthLevelRepository,
-                membershipDomainService, cacheGateway, outboxService, eventPublisher);
+                membershipDomainService, cacheGateway, outboxService, eventPublisher, statisticsProjectionService);
         taskService = new TaskApplicationService(taskRepository, taskRecordRepository, taskDomainService,
-                null, cacheGateway, outboxService, eventPublisher);
+                null, cacheGateway, outboxService, eventPublisher, statisticsProjectionService);
         checkInService = new CheckInApplicationService(checkInRecordRepository, checkInDomainService,
-                cacheGateway, outboxService, eventPublisher);
+                cacheGateway, outboxService, eventPublisher, statisticsProjectionService);
         inviteService = new InviteApplicationService(inviteRecordRepository, inviteDomainService,
-                cacheGateway, outboxService, eventPublisher);
+                cacheGateway, outboxService, eventPublisher, statisticsProjectionService);
         pointService = new PointApplicationService(pointAccountRepository, pointRecordRepository,
                 pointDomainService, cacheGateway, outboxService, eventPublisher);
-        inboundService = new MarketingInboundApplicationService(cacheGateway);
+        inboundService = new MarketingInboundApplicationService(cacheGateway, taskApplicationService,
+                growthApplicationService, rewardApplicationService, membershipApplicationService,
+                pointApplicationService, inviteApplicationService, couponApplicationService,
+                taskRepository, couponIssueRepository);
 
         lenient().when(cacheGateway.getInviteQuotaCount(anyLong(), anyString())).thenReturn(Optional.empty());
         lenient().when(cacheGateway.tryDecrCouponStock(anyLong())).thenReturn(true);
+        lenient().when(cacheGateway.executeWithCouponLock(anyLong(), any())).thenAnswer(inv -> inv.getArgument(1, java.util.function.Supplier.class).get());
     }
 
     @Test void couponCreateClaimLockRedeem() {
@@ -120,7 +133,7 @@ class ApplicationServicesCoverageTest {
             return CouponIssue.builder().id(10L).issueCode(i.getIssueCode()).templateId(i.getTemplateId())
                     .totalCount(i.getTotalCount()).claimedCount(0).remainingCount(i.getTotalCount())
                     .perUserLimit(i.getPerUserLimit()).issueStartAt(i.getIssueStartAt())
-                    .issueEndAt(i.getIssueEndAt()).status(i.getStatus()).build();
+                    .issueEndAt(i.getIssueEndAt()).status(CouponIssueStatus.ONLINE).build();
         });
         CreateCouponIssueRequest issueReq = new CreateCouponIssueRequest();
         issueReq.setIssueCode("I1");
@@ -130,6 +143,11 @@ class ApplicationServicesCoverageTest {
         issueReq.setIssueStartAt(now.minusDays(1));
         issueReq.setIssueEndAt(now.plusDays(1));
         assertEquals(10L, couponService.createIssue(issueReq));
+
+        when(issueRepository.findById(10L)).thenReturn(Optional.of(CouponIssue.builder().id(10L).templateId(1L)
+                .status(CouponIssueStatus.DRAFT).build()));
+        couponService.onlineIssue(10L);
+        verify(issueRepository).update(any());
 
         CouponIssue issue = CouponIssue.builder().id(10L).templateId(1L).totalCount(100)
                 .claimedCount(0).remainingCount(100).perUserLimit(2)
@@ -219,6 +237,15 @@ class ApplicationServicesCoverageTest {
         taskReq.setRewardValue("10");
         assertEquals(5L, taskService.create(taskReq));
 
+        Task newbieTask = Task.builder().id(6L).taskCode("NB1").taskType("NEWBIE")
+                .status(TaskStatus.ONLINE).targetValue(1).build();
+        when(taskRepository.findByTypeAndStatus("NEWBIE", TaskStatus.ONLINE.name(), 0, 50))
+                .thenReturn(List.of(newbieTask));
+        when(taskRecordRepository.findByUserAndTask(1L, 6L)).thenReturn(Optional.empty());
+        when(taskRecordRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        taskService.initUserTasks(1L, "NEWBIE");
+        verify(taskRecordRepository).save(any());
+
         Task task = Task.builder().id(5L).taskCode("TK1").targetValue(3)
                 .status(TaskStatus.ONLINE).startAt(now.minusDays(1)).endAt(now.plusDays(1))
                 .rewardType(RewardType.POINT).rewardValue("10").build();
@@ -294,7 +321,10 @@ class ApplicationServicesCoverageTest {
         pointService.deduct(deductReq);
 
         when(cacheGateway.tryMarkMqProcessed("e1")).thenReturn(true);
-        inboundService.handleInbound("order.completed", "e1", java.util.Map.of("userId", 1L));
+        when(taskRepository.findByTypeAndStatus(eq("ORDER"), anyString(), anyInt(), anyInt())).thenReturn(List.of());
+        doNothing().when(growthApplicationService).adjustGrowth(any());
+        when(rewardApplicationService.grant(any())).thenReturn(1L);
+        inboundService.handleInbound("order.completed", "e1", java.util.Map.of("userId", 1L, "orderId", 100L));
         when(cacheGateway.tryMarkMqProcessed("e2")).thenReturn(false);
         inboundService.handleInbound("payment.success", "e2", java.util.Map.of("orderId", 1L));
     }
@@ -303,7 +333,8 @@ class ApplicationServicesCoverageTest {
         LocalDateTime now = LocalDateTime.now();
         RewardApplicationService rewardApplicationService = mock(RewardApplicationService.class);
         TaskApplicationService taskSvc = new TaskApplicationService(taskRepository, taskRecordRepository,
-                taskDomainService, rewardApplicationService, cacheGateway, outboxService, eventPublisher);
+                taskDomainService, rewardApplicationService, cacheGateway, outboxService, eventPublisher,
+                statisticsProjectionService);
 
         Task task = Task.builder().id(5L).taskCode("TK1").targetValue(3)
                 .status(TaskStatus.ONLINE).startAt(now.minusDays(1)).endAt(now.plusDays(1))

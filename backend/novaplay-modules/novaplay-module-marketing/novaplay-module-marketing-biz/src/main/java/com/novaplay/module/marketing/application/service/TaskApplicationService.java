@@ -10,6 +10,7 @@ import com.novaplay.module.marketing.api.dto.UpdateTaskRequest;
 import com.novaplay.module.marketing.api.event.MarketingEventTopics;
 import com.novaplay.module.marketing.application.assembler.MarketingAssembler;
 import com.novaplay.module.marketing.domain.enums.TaskStatus;
+import com.novaplay.module.marketing.domain.enums.StatisticsDimension;
 import com.novaplay.module.marketing.domain.event.TaskCompletedDomainEvent;
 import com.novaplay.module.marketing.domain.factory.TaskFactory;
 import com.novaplay.module.marketing.domain.gateway.MarketingCacheGateway;
@@ -43,6 +44,7 @@ public class TaskApplicationService {
     private final MarketingCacheGateway cacheGateway;
     private final OutboxApplicationService outboxService;
     private final DomainEventPublisher eventPublisher;
+    private final StatisticsProjectionService statisticsProjectionService;
 
     @Transactional(rollbackFor = Exception.class)
     public Long create(CreateTaskRequest request) {
@@ -70,6 +72,16 @@ public class TaskApplicationService {
         }
         taskRepository.update(task);
         cacheGateway.evictTask(task.getId());
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void initUserTasks(Long userId, String taskType) {
+        taskRepository.findByTypeAndStatus(taskType, TaskStatus.ONLINE.name(), 0, 50).forEach(task -> {
+            if (taskDomainService.findRecord(userId, task.getId()).isEmpty()) {
+                taskRecordRepository.save(TaskFactory.startRecord(userId, task.getId()));
+                statisticsProjectionService.increment(StatisticsDimension.TASK, String.valueOf(task.getId()), "participation", 1);
+            }
+        });
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -123,6 +135,7 @@ public class TaskApplicationService {
         payload.put("timestamp", now);
         outboxService.enqueue("TaskCompleted", MarketingEventTopics.TASK_COMPLETED,
                 AGGREGATE_TASK_RECORD, String.valueOf(record.getId()), payload);
+        statisticsProjectionService.increment(StatisticsDimension.TASK, String.valueOf(task.getId()), "completed", 1);
         if (TaskSpecification.canReward(record)) {
             record.reward(now);
             taskRecordRepository.update(record);
@@ -146,5 +159,6 @@ public class TaskApplicationService {
         payload.put("timestamp", now);
         outboxService.enqueue("TaskRewarded", MarketingEventTopics.TASK_REWARDED,
                 AGGREGATE_TASK, String.valueOf(task.getId()), payload);
+        statisticsProjectionService.increment(StatisticsDimension.TASK, String.valueOf(task.getId()), "rewarded", 1);
     }
 }

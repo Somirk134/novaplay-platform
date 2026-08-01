@@ -36,6 +36,12 @@ public class TaskRepositoryImpl implements TaskRepository {
         q.orderByDesc(TaskDO::getCreateTime).last("LIMIT " + offset + "," + limit);
         return mapper.selectList(q).stream().map(MarketingPersistenceConverter::toTask).toList();
     }
+    @Override public long countByTypeAndStatus(String taskType, String status) {
+        var q = Wrappers.lambdaQuery(TaskDO.class).eq(TaskDO::getDeleted, 0);
+        if (taskType != null) q.eq(TaskDO::getTaskType, taskType);
+        if (status != null) q.eq(TaskDO::getStatus, status);
+        return mapper.selectCount(q);
+    }
     @Override public Task save(Task task) {
         TaskDO row = MarketingPersistenceConverter.toTaskDO(task);
         mapper.insert(row);

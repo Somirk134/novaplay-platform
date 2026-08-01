@@ -35,6 +35,10 @@ public class PointRecordRepositoryImpl implements PointRecordRepository {
                         .orderByDesc(PointRecordDO::getCreateTime).last("LIMIT " + offset + "," + limit))
                 .stream().map(MarketingPersistenceConverter::toPointRecord).toList();
     }
+    @Override public long countByUserId(Long userId) {
+        return mapper.selectCount(Wrappers.lambdaQuery(PointRecordDO.class)
+                .eq(PointRecordDO::getUserId, userId).eq(PointRecordDO::getDeleted, 0));
+    }
     @Override public PointRecord save(PointRecord record) {
         PointRecordDO row = MarketingPersistenceConverter.toPointRecordDO(record);
         mapper.insert(row);

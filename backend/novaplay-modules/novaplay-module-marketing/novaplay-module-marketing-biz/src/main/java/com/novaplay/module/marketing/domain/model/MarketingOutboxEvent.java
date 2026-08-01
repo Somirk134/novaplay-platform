@@ -29,7 +29,7 @@ public class MarketingOutboxEvent {
     }
 
     public void markFailed(String message, LocalDateTime nextRetry) {
-        status = OutboxStatus.FAILED;
+        status = OutboxStatus.PENDING;
         retryCount++;
         lastError = message;
         nextRetryAt = nextRetry;

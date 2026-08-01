@@ -13,6 +13,8 @@ public interface MembershipRepository {
 
     List<Membership> findByUserId(Long userId, int offset, int limit);
 
+    long countByUserId(Long userId);
+
     Membership save(Membership membership);
 
     void update(Membership membership);

@@ -46,6 +46,13 @@ public class CheckInRecordRepositoryImpl implements CheckInRecordRepository {
                 .last("LIMIT " + offset + "," + limit))
                 .stream().map(MarketingPersistenceConverter::toCheckInRecord).toList();
     }
+    @Override public long countByUserId(Long userId, java.time.LocalDate from, java.time.LocalDate to) {
+        return mapper.selectCount(Wrappers.lambdaQuery(CheckInRecordDO.class)
+                .eq(CheckInRecordDO::getUserId, userId)
+                .ge(from != null, CheckInRecordDO::getCheckinDate, from)
+                .le(to != null, CheckInRecordDO::getCheckinDate, to)
+                .eq(CheckInRecordDO::getDeleted, 0));
+    }
     @Override public CheckInRecord save(CheckInRecord record) {
         CheckInRecordDO row = MarketingPersistenceConverter.toCheckInRecordDO(record);
         mapper.insert(row);

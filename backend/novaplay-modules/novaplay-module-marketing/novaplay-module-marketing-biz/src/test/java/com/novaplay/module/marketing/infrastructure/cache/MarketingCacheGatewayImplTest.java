@@ -75,8 +75,9 @@ class MarketingCacheGatewayImplTest {
     }
 
     @Test void mqIdempotency() {
-        when(cacheService.exists("mkt:mq:idempotent:e1")).thenReturn(true);
+        when(cacheService.get("mkt:mq:idempotent:e1", String.class)).thenReturn(Optional.of("1"));
         assertFalse(gateway.tryMarkMqProcessed("e1"));
+        when(cacheService.get("mkt:mq:idempotent:e2", String.class)).thenReturn(Optional.empty());
         when(cacheService.exists("mkt:mq:idempotent:e2")).thenReturn(false);
         assertTrue(gateway.tryMarkMqProcessed("e2"));
         verify(cacheService).set("mkt:mq:idempotent:e2", "1", MarketingCacheKeys.MQ_IDEMPOTENT_TTL);
@@ -100,6 +101,19 @@ class MarketingCacheGatewayImplTest {
         UserGrowth growth = UserGrowth.create(1L, GrowthOwnerType.USER, "L1", java.time.LocalDateTime.now());
         gateway.putUserGrowth(1L, GrowthOwnerType.USER, growth);
         verify(cacheService).set(MarketingCacheKeys.userGrowth(1L), growth, MarketingCacheKeys.GROWTH_TTL);
+    }
+
+    @Test void couponStockWithRedisSetNx() {
+        StringRedisTemplate redis = mock(StringRedisTemplate.class);
+        ValueOperations<String, String> ops = mock(ValueOperations.class);
+        when(stringRedisTemplateProvider.getIfAvailable()).thenReturn(redis);
+        when(redis.opsForValue()).thenReturn(ops);
+        when(ops.setIfAbsent(eq("mkt:mq:idempotent:e3"), eq("1"), eq(MarketingCacheKeys.MQ_IDEMPOTENT_TTL)))
+                .thenReturn(true);
+        assertTrue(gateway.tryMarkMqProcessed("e3"));
+        when(ops.setIfAbsent(eq("mkt:mq:idempotent:e4"), eq("1"), eq(MarketingCacheKeys.MQ_IDEMPOTENT_TTL)))
+                .thenReturn(false);
+        assertFalse(gateway.tryMarkMqProcessed("e4"));
     }
 
     @Test void couponStockWithRedis() {

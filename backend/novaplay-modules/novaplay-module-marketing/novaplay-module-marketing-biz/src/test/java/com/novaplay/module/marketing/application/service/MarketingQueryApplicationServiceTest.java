@@ -51,6 +51,7 @@ class MarketingQueryApplicationServiceTest {
         UserCoupon coupon = UserCoupon.builder().id(1L).userId(1L).templateId(1L).issueId(1L)
                 .couponCode("CU001").status(CouponStatus.AVAILABLE).claimedAt(now).expireAt(now.plusDays(7)).build();
         when(userCouponRepository.findByUserId(1L, null, 0, 20)).thenReturn(List.of(coupon));
+        when(userCouponRepository.countByUserId(1L, null)).thenReturn(1L);
         ListUserCouponsQuery lq = new ListUserCouponsQuery();
         lq.setUserId(1L);
         assertEquals(1, queryService.listUserCoupons(lq).getTotal());
@@ -97,11 +98,13 @@ class MarketingQueryApplicationServiceTest {
 
         Task task = TaskFactory.create("TK", "task", "DAILY", 3, "POINT", "10");
         when(taskRepository.findByTypeAndStatus(any(), any(), anyInt(), anyInt())).thenReturn(List.of(task));
+        when(taskRepository.countByTypeAndStatus(any(), any())).thenReturn(1L);
         assertEquals(1, queryService.listTasks(new ListTasksQuery()).getTotal());
         assertEquals(1, queryService.listTasksForApi(new ListTasksQuery()).size());
 
         TaskRecord record = TaskFactory.startRecord(1L, 10L);
         when(taskRecordRepository.findByUserId(1L, null, 0, 20)).thenReturn(List.of(record));
+        when(taskRecordRepository.countByUserId(1L, null)).thenReturn(1L);
         assertEquals(1, queryService.listUserTaskRecords(new ListUserTaskRecordsQuery() {{ setUserId(1L); }}).getTotal());
         assertEquals(1, queryService.listUserTaskRecordsForApi(new ListUserTaskRecordsQuery() {{ setUserId(1L); }}).size());
 
@@ -113,6 +116,7 @@ class MarketingQueryApplicationServiceTest {
 
         InviteRecord invite = InviteFactory.create(1L, "APP", now);
         when(inviteRecordRepository.findByInviterId(1L, null, 0, 20)).thenReturn(List.of(invite));
+        when(inviteRecordRepository.countByInviterId(1L, null)).thenReturn(1L);
         assertEquals(1, queryService.listInviteRecords(new ListInviteRecordsQuery() {{ setInviterId(1L); }}).getTotal());
 
         PointAccount account = PointFactory.createAccount(1L);
@@ -121,20 +125,25 @@ class MarketingQueryApplicationServiceTest {
 
         PointRecord pointRecord = PointFactory.createRecord(1L, 1L, "EARN", 10, 10, "TASK", "1", "k1");
         when(pointRecordRepository.findByUserId(1L, 0, 20)).thenReturn(List.of(pointRecord));
+        when(pointRecordRepository.countByUserId(1L)).thenReturn(1L);
         assertEquals(1, queryService.listPointRecords(new ListPointRecordsQuery() {{ setUserId(1L); }}).getTotal());
 
         when(couponTemplateRepository.findByStatus(null, 0, 20)).thenReturn(List.of(template));
+        when(couponTemplateRepository.countByStatus(null)).thenReturn(1L);
         assertEquals(1, queryService.listCouponTemplates(new ListCouponTemplatesQuery()).getTotal());
 
         when(couponIssueRepository.findByTemplateId(1L, null, 0, 20)).thenReturn(List.of(issue));
+        when(couponIssueRepository.countByTemplateId(1L, null)).thenReturn(1L);
         ListCouponIssuesQuery liq = new ListCouponIssuesQuery();
         liq.setTemplateId(1L);
         assertEquals(1, queryService.listCouponIssues(liq).getTotal());
 
         when(membershipRepository.findByUserId(1L, 0, 20)).thenReturn(List.of(membership));
+        when(membershipRepository.countByUserId(1L)).thenReturn(1L);
         assertEquals(1, queryService.listMemberships(new ListMembershipsQuery() {{ setUserId(1L); }}).getTotal());
 
         when(checkInRecordRepository.findByUserId(1L, null, null, 0, 20)).thenReturn(List.of(checkIn));
+        when(checkInRecordRepository.countByUserId(1L, null, null)).thenReturn(1L);
         assertEquals(1, queryService.listCheckInRecords(new ListCheckInRecordsQuery() {{ setUserId(1L); }}).getTotal());
     }
 }

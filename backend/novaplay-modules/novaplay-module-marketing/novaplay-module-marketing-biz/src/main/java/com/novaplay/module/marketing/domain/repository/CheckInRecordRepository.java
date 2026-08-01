@@ -16,5 +16,7 @@ public interface CheckInRecordRepository {
 
     List<CheckInRecord> findByUserId(Long userId, LocalDate from, LocalDate to, int offset, int limit);
 
+    long countByUserId(Long userId, LocalDate from, LocalDate to);
+
     CheckInRecord save(CheckInRecord record);
 }

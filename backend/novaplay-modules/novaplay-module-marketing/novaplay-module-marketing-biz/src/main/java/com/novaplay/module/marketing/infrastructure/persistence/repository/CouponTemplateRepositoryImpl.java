@@ -35,6 +35,11 @@ public class CouponTemplateRepositoryImpl implements CouponTemplateRepository {
         q.orderByDesc(CouponTemplateDO::getCreateTime).last("LIMIT " + offset + "," + limit);
         return mapper.selectList(q).stream().map(MarketingPersistenceConverter::toCouponTemplate).toList();
     }
+    @Override public long countByStatus(String status) {
+        var q = Wrappers.lambdaQuery(CouponTemplateDO.class).eq(CouponTemplateDO::getDeleted, 0);
+        if (status != null) q.eq(CouponTemplateDO::getStatus, status);
+        return mapper.selectCount(q);
+    }
     @Override public CouponTemplate save(CouponTemplate template) {
         CouponTemplateDO row = MarketingPersistenceConverter.toCouponTemplateDO(template);
         mapper.insert(row);

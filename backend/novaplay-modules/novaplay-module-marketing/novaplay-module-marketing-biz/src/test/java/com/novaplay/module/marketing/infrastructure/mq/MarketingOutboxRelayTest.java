@@ -45,7 +45,7 @@ class MarketingOutboxRelayTest {
         doThrow(new RuntimeException("mq down")).when(mqPublisher).publish(anyString(), anyString(), any());
         MarketingOutboxEvent event = pendingEvent();
         assertFalse(relay.relay(event));
-        assertEquals(OutboxStatus.FAILED, event.getStatus());
+        assertEquals(OutboxStatus.PENDING, event.getStatus());
         assertEquals(1, event.getRetryCount());
         MarketingOutboxEvent dlqEvent = MarketingOutboxEvent.builder()
                 .eventId("e2").eventType("CouponClaimed").routingKey("marketing.coupon.claimed")

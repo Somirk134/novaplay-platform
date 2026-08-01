@@ -13,6 +13,8 @@ public interface TaskRepository {
 
     List<Task> findByTypeAndStatus(String taskType, String status, int offset, int limit);
 
+    long countByTypeAndStatus(String taskType, String status);
+
     Task save(Task task);
 
     void update(Task task);

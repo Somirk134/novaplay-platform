@@ -13,6 +13,8 @@ public interface CouponIssueRepository {
 
     List<CouponIssue> findByTemplateId(Long templateId, String status, int offset, int limit);
 
+    long countByTemplateId(Long templateId, String status);
+
     List<CouponIssue> findByCampaignId(Long campaignId);
 
     CouponIssue save(CouponIssue issue);

@@ -23,13 +23,27 @@ class SpecificationCoverageTest {
         assertDoesNotThrow(() -> CouponSpecification.assertClaimable(issue, template, now));
         assertTrue(CouponSpecification.hasStock(issue));
         assertTrue(CouponSpecification.scopeMatches(template, List.of(1L)));
+        UserCoupon coupon = UserCoupon.claim(1L, 1L, 1L, "C", now, now.plusDays(1));
+        CouponTemplate gameTemplate = CouponFactory.createTemplate("G", "g", "FULL_REDUCTION", 10, 100, null, "GAME");
+        gameTemplate.enable();
+        gameTemplate.update("g", 10, 100, null, null, null, null, null, ScopeType.GAME, "1,2", null, null);
+        assertDoesNotThrow(() -> CouponSpecification.assertApplicable(coupon, gameTemplate, 200L, Set.of(1L), Set.of(), now));
+        assertThrows(BusinessException.class, () ->
+                CouponSpecification.assertApplicable(coupon, gameTemplate, 200L, Set.of(99L), Set.of(), now));
+        CouponTemplate companionTemplate = CouponFactory.createTemplate("C", "c", "FULL_REDUCTION", 10, 0, null, "COMPANION");
+        companionTemplate.enable();
+        companionTemplate.update("c", 10, 0, null, null, null, null, null, ScopeType.COMPANION, "3", null, null);
+        assertDoesNotThrow(() -> CouponSpecification.assertApplicable(coupon, companionTemplate, 100L, Set.of(), Set.of(3L), now));
+        CouponTemplate serviceTemplate = CouponFactory.createTemplate("S", "s", "FULL_REDUCTION", 10, 0, null, "SERVICE");
+        serviceTemplate.enable();
+        serviceTemplate.update("s", 10, 0, null, null, null, null, null, ScopeType.SERVICE, "5", null, null);
+        assertDoesNotThrow(() -> CouponSpecification.assertApplicable(coupon, serviceTemplate, 100L, Set.of(5L), Set.of(), now));
         assertDoesNotThrow(() -> CouponSpecification.assertPerUserLimit(0, 1));
         assertThrows(BusinessException.class, () -> CouponSpecification.assertPerUserLimit(1, 1));
 
-        UserCoupon coupon = UserCoupon.claim(1L, 1L, 1L, "C", now, now.plusDays(1));
-        assertDoesNotThrow(() -> CouponSpecification.assertApplicable(coupon, 100L, Set.of(1L), Set.of(2L), now));
+        assertDoesNotThrow(() -> CouponSpecification.assertApplicable(coupon, template, 100L, Set.of(1L), Set.of(2L), now));
         assertThrows(BusinessException.class, () ->
-                CouponSpecification.assertApplicable(coupon, 0L, Set.of(), Set.of(), now));
+                CouponSpecification.assertApplicable(coupon, template, 0L, Set.of(), Set.of(), now));
     }
 
     @Test void membershipSpecification() {

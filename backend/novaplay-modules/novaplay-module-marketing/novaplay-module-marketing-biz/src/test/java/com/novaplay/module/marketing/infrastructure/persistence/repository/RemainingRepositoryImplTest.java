@@ -112,6 +112,8 @@ class RemainingRepositoryImplTest {
         assertThat(taskRepository.findByCode("TK")).isPresent();
         when(taskMapper.selectList(any())).thenReturn(List.of(taskDO));
         assertThat(taskRepository.findByTypeAndStatus("DAILY", "ONLINE", 0, 20)).hasSize(1);
+        when(taskMapper.selectCount(any())).thenReturn(1L);
+        assertThat(taskRepository.countByTypeAndStatus("DAILY", "ONLINE")).isEqualTo(1L);
 
         TaskRecordDO trd = new TaskRecordDO();
         trd.setId(1L);
@@ -125,6 +127,8 @@ class RemainingRepositoryImplTest {
         assertThat(taskRecordRepository.findByUserAndTask(1L, 1L)).isPresent();
         when(taskRecordMapper.selectList(any())).thenReturn(List.of(trd));
         assertThat(taskRecordRepository.findByUserId(1L, null, 0, 20)).hasSize(1);
+        when(taskRecordMapper.selectCount(any())).thenReturn(1L);
+        assertThat(taskRecordRepository.countByUserId(1L, null)).isEqualTo(1L);
 
         MembershipDO md = new MembershipDO();
         md.setId(1L);
@@ -137,6 +141,8 @@ class RemainingRepositoryImplTest {
         assertThat(membershipRepository.findActiveByUserId(1L)).isPresent();
         when(membershipMapper.selectList(any())).thenReturn(List.of(md));
         assertThat(membershipRepository.findByUserId(1L, 0, 20)).hasSize(1);
+        when(membershipMapper.selectCount(any())).thenReturn(1L);
+        assertThat(membershipRepository.countByUserId(1L)).isEqualTo(1L);
 
         GrowthLevelDO ld = new GrowthLevelDO();
         ld.setId(1L);

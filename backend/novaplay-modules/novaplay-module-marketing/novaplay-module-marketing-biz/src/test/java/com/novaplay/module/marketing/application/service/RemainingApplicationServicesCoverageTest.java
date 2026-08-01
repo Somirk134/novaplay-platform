@@ -40,6 +40,8 @@ class RemainingApplicationServicesCoverageTest {
     @Mock RewardApplicationService rewardApplicationService;
     @Mock GrowthApplicationService growthApplicationService;
 
+    @Mock MarketingStatisticsRepository statisticsRepository;
+
     GrowthDomainService growthDomainService;
     RewardDomainService rewardDomainService;
     OutboxApplicationService outboxService;
@@ -60,7 +62,9 @@ class RemainingApplicationServicesCoverageTest {
         marketingStub = new MarketingApplicationService(couponApplicationService, membershipApplicationService,
                 taskApplicationService, checkInApplicationService, inviteApplicationService,
                 pointApplicationService, rewardApplicationService, growthApplicationService);
-        statisticsStub = new MarketingStatisticsApplicationService();
+        statisticsStub = new MarketingStatisticsApplicationService(statisticsRepository, cacheGateway);
+        lenient().when(statisticsRepository.findByKey(any(), anyString(), anyString(), any())).thenReturn(Optional.empty());
+        lenient().when(statisticsRepository.findByDimension(any(), any())).thenReturn(List.of());
     }
 
     @Test void growthAdjust() {

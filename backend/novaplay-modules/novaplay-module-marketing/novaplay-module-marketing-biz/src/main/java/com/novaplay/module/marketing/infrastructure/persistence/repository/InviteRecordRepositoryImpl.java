@@ -47,6 +47,12 @@ public class InviteRecordRepositoryImpl implements InviteRecordRepository {
         q.orderByDesc(InviteRecordDO::getInvitedAt).last("LIMIT " + offset + "," + limit);
         return mapper.selectList(q).stream().map(MarketingPersistenceConverter::toInviteRecord).toList();
     }
+    @Override public long countByInviterId(Long inviterId, String status) {
+        var q = Wrappers.lambdaQuery(InviteRecordDO.class).eq(InviteRecordDO::getInviterId, inviterId)
+                .eq(InviteRecordDO::getDeleted, 0);
+        if (status != null) q.eq(InviteRecordDO::getStatus, status);
+        return mapper.selectCount(q);
+    }
     @Override public InviteRecord save(InviteRecord record) {
         InviteRecordDO row = MarketingPersistenceConverter.toInviteRecordDO(record);
         mapper.insert(row);

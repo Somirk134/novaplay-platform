@@ -5,6 +5,7 @@ import com.novaplay.module.marketing.api.dto.AcceptInviteRequest;
 import com.novaplay.module.marketing.api.dto.RecordInviteRequest;
 import com.novaplay.module.marketing.api.event.MarketingEventTopics;
 import com.novaplay.module.marketing.domain.event.InviteSucceededDomainEvent;
+import com.novaplay.module.marketing.domain.enums.StatisticsDimension;
 import com.novaplay.module.marketing.domain.factory.InviteFactory;
 import com.novaplay.module.marketing.domain.gateway.MarketingCacheGateway;
 import com.novaplay.module.marketing.domain.model.InviteRecord;
@@ -35,6 +36,7 @@ public class InviteApplicationService {
     private final MarketingCacheGateway cacheGateway;
     private final OutboxApplicationService outboxService;
     private final DomainEventPublisher eventPublisher;
+    private final StatisticsProjectionService statisticsProjectionService;
 
     @Transactional(rollbackFor = Exception.class)
     public Long record(RecordInviteRequest request) {
@@ -74,5 +76,6 @@ public class InviteApplicationService {
         payload.put("timestamp", now);
         outboxService.enqueue("InviteSucceeded", MarketingEventTopics.INVITE_SUCCEEDED,
                 AGGREGATE_INVITE, String.valueOf(record.getId()), payload);
+        statisticsProjectionService.increment(StatisticsDimension.INVITE, "ALL", "succeeded", 1);
     }
 }

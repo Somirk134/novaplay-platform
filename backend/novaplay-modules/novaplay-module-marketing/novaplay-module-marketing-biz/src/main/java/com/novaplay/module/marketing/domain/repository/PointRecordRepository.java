@@ -13,5 +13,7 @@ public interface PointRecordRepository {
 
     List<PointRecord> findByUserId(Long userId, int offset, int limit);
 
+    long countByUserId(Long userId);
+
     PointRecord save(PointRecord record);
 }

@@ -7,6 +7,7 @@ import com.novaplay.module.marketing.domain.model.*;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 public interface MarketingCacheGateway {
 
@@ -70,4 +71,6 @@ public interface MarketingCacheGateway {
     void putStatistics(StatisticsDimension dimension, String key, MarketingStatistics statistics);
 
     boolean tryMarkMqProcessed(String eventId);
+
+    <T> T executeWithCouponLock(Long userCouponId, Supplier<T> action);
 }

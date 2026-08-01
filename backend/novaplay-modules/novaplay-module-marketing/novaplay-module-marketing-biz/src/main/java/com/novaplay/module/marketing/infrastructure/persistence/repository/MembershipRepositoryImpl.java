@@ -36,6 +36,10 @@ public class MembershipRepositoryImpl implements MembershipRepository {
                         .orderByDesc(MembershipDO::getCreateTime).last("LIMIT " + offset + "," + limit))
                 .stream().map(MarketingPersistenceConverter::toMembership).toList();
     }
+    @Override public long countByUserId(Long userId) {
+        return mapper.selectCount(Wrappers.lambdaQuery(MembershipDO.class)
+                .eq(MembershipDO::getUserId, userId).eq(MembershipDO::getDeleted, 0));
+    }
     @Override public Membership save(Membership membership) {
         MembershipDO row = MarketingPersistenceConverter.toMembershipDO(membership);
         mapper.insert(row);

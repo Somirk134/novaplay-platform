@@ -39,6 +39,12 @@ public class UserCouponRepositoryImpl implements UserCouponRepository {
                 .eq(UserCouponDO::getUserId, userId).eq(UserCouponDO::getIssueId, issueId)
                 .eq(UserCouponDO::getDeleted, 0));
     }
+    @Override public long countByUserId(Long userId, String status) {
+        var q = Wrappers.lambdaQuery(UserCouponDO.class).eq(UserCouponDO::getUserId, userId)
+                .eq(UserCouponDO::getDeleted, 0);
+        if (status != null) q.eq(UserCouponDO::getStatus, status);
+        return mapper.selectCount(q);
+    }
     @Override public List<UserCoupon> findByUserId(Long userId, String status, int offset, int limit) {
         var q = Wrappers.lambdaQuery(UserCouponDO.class).eq(UserCouponDO::getUserId, userId)
                 .eq(UserCouponDO::getDeleted, 0);

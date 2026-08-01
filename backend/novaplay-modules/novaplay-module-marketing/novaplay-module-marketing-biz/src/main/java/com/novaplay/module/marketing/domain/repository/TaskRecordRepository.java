@@ -13,6 +13,8 @@ public interface TaskRecordRepository {
 
     List<TaskRecord> findByUserId(Long userId, String status, int offset, int limit);
 
+    long countByUserId(Long userId, String status);
+
     TaskRecord save(TaskRecord record);
 
     void update(TaskRecord record);

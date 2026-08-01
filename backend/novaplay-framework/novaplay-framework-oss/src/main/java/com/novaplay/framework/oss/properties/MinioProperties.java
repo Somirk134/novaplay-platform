@@ -12,7 +12,7 @@ public class MinioProperties {
 
     private boolean enabled = true;
     private String endpoint = "http://localhost:9000";
-    private String accessKey = "minioadmin";
-    private String secretKey = "minioadmin";
+    private String accessKey = "admin";
+    private String secretKey = "admin123";
     private String defaultBucket = "novaplay";
 }

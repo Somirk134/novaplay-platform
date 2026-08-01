@@ -22,6 +22,7 @@ public class StandaloneMarketingPersistenceConfiguration {
             @Override public Optional<CouponTemplate> findById(Long id) { return Optional.empty(); }
             @Override public Optional<CouponTemplate> findByCode(String templateCode) { return Optional.empty(); }
             @Override public List<CouponTemplate> findByStatus(String status, int offset, int limit) { return List.of(); }
+            @Override public long countByStatus(String status) { return 0L; }
             @Override public CouponTemplate save(CouponTemplate template) { return template; }
             @Override public void update(CouponTemplate template) { }
         };
@@ -32,6 +33,7 @@ public class StandaloneMarketingPersistenceConfiguration {
             @Override public Optional<CouponIssue> findById(Long id) { return Optional.empty(); }
             @Override public Optional<CouponIssue> findByCode(String issueCode) { return Optional.empty(); }
             @Override public List<CouponIssue> findByTemplateId(Long templateId, String status, int offset, int limit) { return List.of(); }
+            @Override public long countByTemplateId(Long templateId, String status) { return 0L; }
             @Override public List<CouponIssue> findByCampaignId(Long campaignId) { return List.of(); }
             @Override public CouponIssue save(CouponIssue issue) { return issue; }
             @Override public void update(CouponIssue issue) { }
@@ -44,6 +46,7 @@ public class StandaloneMarketingPersistenceConfiguration {
             @Override public Optional<UserCoupon> findByCode(String couponCode) { return Optional.empty(); }
             @Override public Optional<UserCoupon> findByRedeemIdempotentKey(String idempotentKey) { return Optional.empty(); }
             @Override public long countByUserAndIssue(Long userId, Long issueId) { return 0L; }
+            @Override public long countByUserId(Long userId, String status) { return 0L; }
             @Override public List<UserCoupon> findByUserId(Long userId, String status, int offset, int limit) { return List.of(); }
             @Override public UserCoupon save(UserCoupon userCoupon) { return userCoupon; }
             @Override public void update(UserCoupon userCoupon) { }
@@ -55,6 +58,7 @@ public class StandaloneMarketingPersistenceConfiguration {
             @Override public Optional<Membership> findById(Long id) { return Optional.empty(); }
             @Override public Optional<Membership> findActiveByUserId(Long userId) { return Optional.empty(); }
             @Override public List<Membership> findByUserId(Long userId, int offset, int limit) { return List.of(); }
+            @Override public long countByUserId(Long userId) { return 0L; }
             @Override public Membership save(Membership membership) { return membership; }
             @Override public void update(Membership membership) { }
         };
@@ -83,6 +87,7 @@ public class StandaloneMarketingPersistenceConfiguration {
             @Override public Optional<Task> findById(Long id) { return Optional.empty(); }
             @Override public Optional<Task> findByCode(String taskCode) { return Optional.empty(); }
             @Override public List<Task> findByTypeAndStatus(String taskType, String status, int offset, int limit) { return List.of(); }
+            @Override public long countByTypeAndStatus(String taskType, String status) { return 0L; }
             @Override public Task save(Task task) { return task; }
             @Override public void update(Task task) { }
         };
@@ -93,6 +98,7 @@ public class StandaloneMarketingPersistenceConfiguration {
             @Override public Optional<TaskRecord> findById(Long id) { return Optional.empty(); }
             @Override public Optional<TaskRecord> findByUserAndTask(Long userId, Long taskId) { return Optional.empty(); }
             @Override public List<TaskRecord> findByUserId(Long userId, String status, int offset, int limit) { return List.of(); }
+            @Override public long countByUserId(Long userId, String status) { return 0L; }
             @Override public TaskRecord save(TaskRecord record) { return record; }
             @Override public void update(TaskRecord record) { }
         };
@@ -104,6 +110,7 @@ public class StandaloneMarketingPersistenceConfiguration {
             @Override public Optional<CheckInRecord> findByUserAndDate(Long userId, LocalDate checkinDate) { return Optional.empty(); }
             @Override public Optional<CheckInRecord> findLatestByUserId(Long userId) { return Optional.empty(); }
             @Override public List<CheckInRecord> findByUserId(Long userId, LocalDate from, LocalDate to, int offset, int limit) { return List.of(); }
+            @Override public long countByUserId(Long userId, LocalDate from, LocalDate to) { return 0L; }
             @Override public CheckInRecord save(CheckInRecord record) { return record; }
         };
     }
@@ -115,6 +122,7 @@ public class StandaloneMarketingPersistenceConfiguration {
             @Override public Optional<InviteRecord> findByInviteeId(Long inviteeId) { return Optional.empty(); }
             @Override public long countByInviterSince(Long inviterId, LocalDateTime since) { return 0L; }
             @Override public List<InviteRecord> findByInviterId(Long inviterId, String status, int offset, int limit) { return List.of(); }
+            @Override public long countByInviterId(Long inviterId, String status) { return 0L; }
             @Override public InviteRecord save(InviteRecord record) { return record; }
             @Override public void update(InviteRecord record) { }
         };
@@ -134,6 +142,7 @@ public class StandaloneMarketingPersistenceConfiguration {
             @Override public Optional<PointRecord> findById(Long id) { return Optional.empty(); }
             @Override public Optional<PointRecord> findByIdempotentKey(String idempotentKey) { return Optional.empty(); }
             @Override public List<PointRecord> findByUserId(Long userId, int offset, int limit) { return List.of(); }
+            @Override public long countByUserId(Long userId) { return 0L; }
             @Override public PointRecord save(PointRecord record) { return record; }
         };
     }
