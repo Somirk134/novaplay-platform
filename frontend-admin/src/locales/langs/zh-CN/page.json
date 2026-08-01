@@ -1,0 +1,9 @@
+{
+  "auth": {
+    "login": "登录"
+  },
+  "home": {
+    "title": "首页",
+    "description": "NovaPlay Admin 企业级管理后台骨架"
+  }
+}

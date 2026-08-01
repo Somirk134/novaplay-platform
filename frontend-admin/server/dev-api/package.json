@@ -1,0 +1,19 @@
+{
+  "name": "@novaplay/dev-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "NovaPlay Admin local development API server",
+  "license": "MIT",
+  "scripts": {
+    "build": "nitro build",
+    "start": "nitro dev"
+  },
+  "dependencies": {
+    "jsonwebtoken": "catalog:",
+    "nitropack": "catalog:"
+  },
+  "devDependencies": {
+    "@types/jsonwebtoken": "catalog:",
+    "h3": "catalog:"
+  }
+}
