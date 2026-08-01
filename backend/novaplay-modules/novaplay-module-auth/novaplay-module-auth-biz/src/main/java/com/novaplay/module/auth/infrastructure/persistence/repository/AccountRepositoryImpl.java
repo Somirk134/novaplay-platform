@@ -15,7 +15,10 @@ import com.novaplay.module.auth.infrastructure.persistence.dataobject.AuthCreden
 import com.novaplay.module.auth.infrastructure.persistence.mapper.AuthAccountMapper;
 import com.novaplay.module.auth.infrastructure.persistence.mapper.AuthCredentialMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.stereotype.Repository;
+
+import javax.sql.DataSource;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
@@ -29,6 +32,7 @@ import java.util.stream.Collectors;
  */
 @Repository
 @RequiredArgsConstructor
+@ConditionalOnBean(DataSource.class)
 public class AccountRepositoryImpl implements AccountRepository {
 
     private final AuthAccountMapper accountMapper;

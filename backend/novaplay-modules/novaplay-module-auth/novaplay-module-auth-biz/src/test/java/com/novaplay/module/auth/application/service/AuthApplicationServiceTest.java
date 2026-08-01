@@ -41,6 +41,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -77,6 +78,7 @@ class AuthApplicationServiceTest {
 
     @BeforeEach
     void setUp() {
+        lenient().when(phonePasswordStrategy.method()).thenReturn(LoginMethod.PHONE_PASSWORD);
         service = new AuthApplicationService(
                 List.of(phonePasswordStrategy), loginProtectionGateway, accountLockPolicy,
                 sessionGateway, accountRepository, loginSessionRepository, loginLogRepository,
@@ -92,7 +94,6 @@ class AuthApplicationServiceTest {
     @DisplayName("login success issues a token, persists the session and publishes LoginSucceededEvent")
     void login_success() {
         Account account = Account.builder().id(42L).status(AccountStatus.NORMAL).build();
-        when(phonePasswordStrategy.method()).thenReturn(LoginMethod.PHONE_PASSWORD);
         when(loginProtectionGateway.isLocked(anyString())).thenReturn(false);
         when(phonePasswordStrategy.authenticate(any())).thenReturn(account);
         when(sessionGateway.login(anyLong(), any(), any(), anyBoolean()))
@@ -113,7 +114,6 @@ class AuthApplicationServiceTest {
     @Test
     @DisplayName("login on a locked identifier fails fast with ACCOUNT_LOCKED and never authenticates")
     void login_locked() {
-        when(phonePasswordStrategy.method()).thenReturn(LoginMethod.PHONE_PASSWORD);
         when(loginProtectionGateway.isLocked(anyString())).thenReturn(true);
 
         BusinessException ex = assertThrows(BusinessException.class, () -> service.login(phoneLogin()));
@@ -124,7 +124,6 @@ class AuthApplicationServiceTest {
     @Test
     @DisplayName("login with an unregistered method throws LOGIN_METHOD_NOT_SUPPORTED")
     void login_methodNotSupported() {
-        when(phonePasswordStrategy.method()).thenReturn(LoginMethod.PHONE_PASSWORD);
         LoginCommand smsCommand = new LoginCommand(LoginMethod.SMS_CODE, "13800138000", null,
                 "123456", null, null, ClientType.APP, null, false, "203.0.113.9");
 
@@ -135,7 +134,6 @@ class AuthApplicationServiceTest {
     @Test
     @DisplayName("reaching the failure threshold locks the identifier and publishes AccountLockedEvent")
     void login_failureTriggersLock() {
-        when(phonePasswordStrategy.method()).thenReturn(LoginMethod.PHONE_PASSWORD);
         when(loginProtectionGateway.isLocked(anyString())).thenReturn(false);
         when(phonePasswordStrategy.authenticate(any()))
                 .thenThrow(new BusinessException(AuthErrorCode.CREDENTIAL_INVALID));

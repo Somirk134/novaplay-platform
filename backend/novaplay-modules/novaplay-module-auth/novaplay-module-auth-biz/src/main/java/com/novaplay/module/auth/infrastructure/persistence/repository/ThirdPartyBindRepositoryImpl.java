@@ -7,6 +7,8 @@ import com.novaplay.module.auth.domain.repository.ThirdPartyBindRepository;
 import com.novaplay.module.auth.infrastructure.persistence.dataobject.AuthThirdPartyBindDO;
 import com.novaplay.module.auth.infrastructure.persistence.mapper.AuthThirdPartyBindMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import javax.sql.DataSource;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -17,6 +19,7 @@ import java.util.Optional;
  */
 @Repository
 @RequiredArgsConstructor
+@ConditionalOnBean(DataSource.class)
 public class ThirdPartyBindRepositoryImpl implements ThirdPartyBindRepository {
 
     private final AuthThirdPartyBindMapper mapper;

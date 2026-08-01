@@ -7,6 +7,8 @@ import com.novaplay.module.auth.domain.repository.LoginSessionRepository;
 import com.novaplay.module.auth.infrastructure.persistence.dataobject.AuthLoginSessionDO;
 import com.novaplay.module.auth.infrastructure.persistence.mapper.AuthLoginSessionMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import javax.sql.DataSource;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -16,6 +18,7 @@ import java.util.List;
  */
 @Repository
 @RequiredArgsConstructor
+@ConditionalOnBean(DataSource.class)
 public class LoginSessionRepositoryImpl implements LoginSessionRepository {
 
     private final AuthLoginSessionMapper mapper;

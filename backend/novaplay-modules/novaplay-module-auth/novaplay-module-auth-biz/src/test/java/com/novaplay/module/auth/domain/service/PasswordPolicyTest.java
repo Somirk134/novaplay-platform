@@ -21,7 +21,7 @@ class PasswordPolicyTest {
     @DisplayName("a compliant password passes validation")
     void valid() {
         assertDoesNotThrow(() -> policy.validate(RawPassword.of("Passw0rd")));
-        assertDoesNotThrow(() -> policy.validate(RawPassword.of("aB3aaaaaaaaaaaaaaaaaaaaaaaaaaaaa1")));
+        assertDoesNotThrow(() -> policy.validate(RawPassword.of("aB3aaaaaaaaaaaaaaaaaaaaaaa1")));
     }
 
     @Test

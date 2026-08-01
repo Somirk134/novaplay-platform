@@ -5,6 +5,8 @@ import com.novaplay.module.auth.domain.repository.LoginLogRepository;
 import com.novaplay.module.auth.infrastructure.persistence.dataobject.AuthLoginLogDO;
 import com.novaplay.module.auth.infrastructure.persistence.mapper.AuthLoginLogMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import javax.sql.DataSource;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -12,6 +14,7 @@ import org.springframework.stereotype.Repository;
  */
 @Repository
 @RequiredArgsConstructor
+@ConditionalOnBean(DataSource.class)
 public class LoginLogRepositoryImpl implements LoginLogRepository {
 
     private final AuthLoginLogMapper mapper;

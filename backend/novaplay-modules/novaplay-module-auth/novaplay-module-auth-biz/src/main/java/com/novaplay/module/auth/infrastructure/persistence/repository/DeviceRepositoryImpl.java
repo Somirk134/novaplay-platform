@@ -6,6 +6,8 @@ import com.novaplay.module.auth.domain.repository.DeviceRepository;
 import com.novaplay.module.auth.infrastructure.persistence.dataobject.AuthDeviceDO;
 import com.novaplay.module.auth.infrastructure.persistence.mapper.AuthDeviceMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import javax.sql.DataSource;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -16,6 +18,7 @@ import java.util.Optional;
  */
 @Repository
 @RequiredArgsConstructor
+@ConditionalOnBean(DataSource.class)
 public class DeviceRepositoryImpl implements DeviceRepository {
 
     private final AuthDeviceMapper mapper;

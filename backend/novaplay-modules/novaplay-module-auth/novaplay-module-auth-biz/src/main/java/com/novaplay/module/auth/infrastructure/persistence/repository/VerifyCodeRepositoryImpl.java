@@ -7,6 +7,8 @@ import com.novaplay.module.auth.domain.repository.VerifyCodeRepository;
 import com.novaplay.module.auth.infrastructure.persistence.dataobject.AuthVerifyCodeDO;
 import com.novaplay.module.auth.infrastructure.persistence.mapper.AuthVerifyCodeMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import javax.sql.DataSource;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -14,6 +16,7 @@ import org.springframework.stereotype.Repository;
  */
 @Repository
 @RequiredArgsConstructor
+@ConditionalOnBean(DataSource.class)
 public class VerifyCodeRepositoryImpl implements VerifyCodeRepository {
 
     private final AuthVerifyCodeMapper mapper;
