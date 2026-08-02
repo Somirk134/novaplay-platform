@@ -1,9 +1,0 @@
-{
-  "auth": {
-    "login": "Login"
-  },
-  "home": {
-    "title": "Home",
-    "description": "NovaPlay Admin enterprise management skeleton"
-  }
-}
