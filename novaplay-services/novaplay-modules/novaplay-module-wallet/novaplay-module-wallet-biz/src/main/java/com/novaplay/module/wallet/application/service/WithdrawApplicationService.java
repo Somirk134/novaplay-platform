@@ -7,10 +7,12 @@ import com.novaplay.module.wallet.application.assembler.WalletAssembler;
 import com.novaplay.module.wallet.application.command.ApplyWithdrawCommand;
 import com.novaplay.module.wallet.application.command.AuditWithdrawCommand;
 import com.novaplay.module.wallet.application.dto.WithdrawDetailDTO;
+import com.novaplay.module.wallet.application.dto.WithdrawSearchResultDTO;
 import com.novaplay.module.wallet.application.query.WithdrawDetailQuery;
 import com.novaplay.module.wallet.domain.enums.OwnerType;
 import com.novaplay.module.wallet.domain.enums.WalletErrorCode;
 import com.novaplay.module.wallet.domain.enums.WithdrawAuditStatus;
+import com.novaplay.module.wallet.domain.enums.WithdrawStatus;
 import com.novaplay.module.wallet.domain.event.WithdrawAppliedEvent;
 import com.novaplay.module.wallet.domain.event.WithdrawFailedEvent;
 import com.novaplay.module.wallet.domain.event.WithdrawSuccessEvent;
@@ -26,6 +28,7 @@ import com.novaplay.module.wallet.domain.repository.BankAccountRepository;
 import com.novaplay.module.wallet.domain.repository.WalletRepository;
 import com.novaplay.module.wallet.domain.repository.WalletTransactionRepository;
 import com.novaplay.module.wallet.domain.repository.WithdrawRepository;
+import com.novaplay.module.wallet.domain.repository.WithdrawSearchCriteria;
 import com.novaplay.module.wallet.domain.service.WalletDomainService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
@@ -99,5 +102,22 @@ public class WithdrawApplicationService {
     public WithdrawDetailDTO getDetail(WithdrawDetailQuery query) {
         WalletWithdraw withdraw = walletDomainService.requireWithdraw(query.getWithdrawId());
         return WalletAssembler.toWithdrawDetail(withdraw);
+    }
+
+    public WithdrawSearchResultDTO search(String withdrawNo, Long accountId, String status,
+                                           String auditStatus, int page, int size) {
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        WithdrawSearchCriteria criteria = WithdrawSearchCriteria.builder()
+                .withdrawNo(withdrawNo)
+                .accountId(accountId)
+                .status(status == null || status.isBlank() ? null : WithdrawStatus.valueOf(status))
+                .auditStatus(auditStatus == null || auditStatus.isBlank() ? null : WithdrawAuditStatus.valueOf(auditStatus))
+                .build();
+        return WithdrawSearchResultDTO.builder()
+                .total(withdrawRepository.count(criteria))
+                .items(withdrawRepository.search(criteria, safePage * safeSize, safeSize).stream()
+                        .map(WalletAssembler::toWithdrawDetail).toList())
+                .build();
     }
 }

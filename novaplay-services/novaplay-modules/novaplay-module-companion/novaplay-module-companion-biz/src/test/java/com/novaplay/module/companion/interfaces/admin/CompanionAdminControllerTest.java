@@ -2,6 +2,7 @@ package com.novaplay.module.companion.interfaces.admin;
 
 import com.novaplay.module.companion.application.service.CompanionApplicationService;
 import com.novaplay.module.companion.application.service.CompanionServiceApplicationService;
+import com.novaplay.module.companion.application.service.CompanionAdminQueryApplicationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -21,12 +22,13 @@ class CompanionAdminControllerTest {
 
     @Mock private CompanionApplicationService applicationService;
     @Mock private CompanionServiceApplicationService serviceApplicationService;
+    @Mock private CompanionAdminQueryApplicationService adminQueryApplicationService;
     private MockMvc mockMvc;
 
     @BeforeEach
     void setUp() {
         mockMvc = MockMvcBuilders.standaloneSetup(
-                new CompanionAdminController(applicationService, serviceApplicationService)).build();
+                new CompanionAdminController(applicationService, serviceApplicationService, adminQueryApplicationService)).build();
     }
 
     @Test

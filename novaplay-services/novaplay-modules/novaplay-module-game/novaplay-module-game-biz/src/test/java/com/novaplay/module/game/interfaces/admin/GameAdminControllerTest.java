@@ -3,6 +3,7 @@ package com.novaplay.module.game.interfaces.admin;
 import com.novaplay.module.game.application.command.CreateGameCommand;
 import com.novaplay.module.game.application.dto.GameDetailDTO;
 import com.novaplay.module.game.application.service.GameAdminApplicationService;
+import com.novaplay.module.game.application.service.GameAdminQueryApplicationService;
 import com.novaplay.module.game.application.service.GameAreaApplicationService;
 import com.novaplay.module.game.application.service.GameConfigurationApplicationService;
 import com.novaplay.module.game.application.service.GameHeroApplicationService;
@@ -32,6 +33,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class GameAdminControllerTest {
 
     @Mock private GameAdminApplicationService adminApplicationService;
+    @Mock private GameAdminQueryApplicationService adminQueryApplicationService;
     @Mock private GameAreaApplicationService areaApplicationService;
     @Mock private GameRankApplicationService rankApplicationService;
     @Mock private GameHeroApplicationService heroApplicationService;
@@ -45,7 +47,8 @@ class GameAdminControllerTest {
     @BeforeEach
     void setUp() {
         mockMvc = MockMvcBuilders.standaloneSetup(new GameAdminController(
-                adminApplicationService, areaApplicationService, rankApplicationService,
+                adminApplicationService, adminQueryApplicationService,
+                areaApplicationService, rankApplicationService,
                 heroApplicationService, positionApplicationService, tagApplicationService,
                 versionApplicationService, configurationApplicationService)).build();
     }

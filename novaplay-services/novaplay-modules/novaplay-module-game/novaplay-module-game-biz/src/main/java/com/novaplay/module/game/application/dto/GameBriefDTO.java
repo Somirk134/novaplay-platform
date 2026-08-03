@@ -11,8 +11,12 @@ public class GameBriefDTO {
     private String gameCode;
     private String gameName;
     private String iconUrl;
+    private String coverUrl;
+    private int companionCount;
+    private long avgPrice;
     private boolean hot;
     private boolean newGame;
     private int sortOrder;
     private String status;
+    private Long currentVersionId;
 }

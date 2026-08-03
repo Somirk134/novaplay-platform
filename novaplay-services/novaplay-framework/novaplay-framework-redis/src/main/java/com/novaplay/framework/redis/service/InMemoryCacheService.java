@@ -1,8 +1,6 @@
 package com.novaplay.framework.redis.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.novaplay.common.cache.CacheService;
-import com.novaplay.common.util.JsonUtils;
 
 import java.time.Duration;
 import java.util.Map;
@@ -14,22 +12,17 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class InMemoryCacheService implements CacheService {
 
-    private final ObjectMapper objectMapper;
     private final Map<String, Entry> store = new ConcurrentHashMap<>();
-
-    public InMemoryCacheService() {
-        this.objectMapper = JsonUtils.mapper();
-    }
 
     @Override
     public void set(String key, Object value) {
-        store.put(key, new Entry(serialize(value), null));
+        store.put(key, new Entry(value, null));
     }
 
     @Override
     public void set(String key, Object value, Duration ttl) {
         long expiresAt = System.currentTimeMillis() + ttl.toMillis();
-        store.put(key, new Entry(serialize(value), expiresAt));
+        store.put(key, new Entry(value, expiresAt));
     }
 
     @Override
@@ -42,14 +35,10 @@ public class InMemoryCacheService implements CacheService {
             store.remove(key);
             return Optional.empty();
         }
-        try {
-            if (type == String.class) {
-                return Optional.of(type.cast(entry.value));
-            }
-            return Optional.of(objectMapper.readValue(entry.value, type));
-        } catch (Exception e) {
-            throw new IllegalArgumentException("In-memory cache deserialize failed", e);
+        if (!type.isInstance(entry.value)) {
+            return Optional.empty();
         }
+        return Optional.of(type.cast(entry.value));
     }
 
     @Override
@@ -59,20 +48,17 @@ public class InMemoryCacheService implements CacheService {
 
     @Override
     public boolean exists(String key) {
-        return get(key, String.class).isPresent();
+        Entry entry = store.get(key);
+        if (entry == null) {
+            return false;
+        }
+        if (entry.expiresAt != null && System.currentTimeMillis() > entry.expiresAt) {
+            store.remove(key);
+            return false;
+        }
+        return true;
     }
 
-    private String serialize(Object value) {
-        if (value instanceof String str) {
-            return str;
-        }
-        try {
-            return objectMapper.writeValueAsString(value);
-        } catch (Exception e) {
-            throw new IllegalArgumentException("In-memory cache serialize failed", e);
-        }
-    }
-
-    private record Entry(String value, Long expiresAt) {
+    private record Entry(Object value, Long expiresAt) {
     }
 }

@@ -42,6 +42,26 @@ public class CompanionApplyRepositoryImpl implements CompanionApplyRepository {
         return Optional.ofNullable(d).map(this::loadWithMaterials);
     }
 
+    @Override
+    public List<CompanionApply> search(ApplyStatus status, Long userId, String applyNo, int offset, int limit) {
+        var wrapper = Wrappers.lambdaQuery(CompanionApplyDO.class)
+                .eq(status != null, CompanionApplyDO::getStatus, status == null ? null : status.name())
+                .eq(userId != null, CompanionApplyDO::getUserId, userId)
+                .like(applyNo != null && !applyNo.isBlank(), CompanionApplyDO::getApplyNo, applyNo)
+                .orderByDesc(CompanionApplyDO::getId)
+                .last("LIMIT " + offset + "," + limit);
+        return applyMapper.selectList(wrapper).stream().map(this::loadWithMaterials).toList();
+    }
+
+    @Override
+    public long count(ApplyStatus status, Long userId, String applyNo) {
+        var wrapper = Wrappers.lambdaQuery(CompanionApplyDO.class)
+                .eq(status != null, CompanionApplyDO::getStatus, status == null ? null : status.name())
+                .eq(userId != null, CompanionApplyDO::getUserId, userId)
+                .like(applyNo != null && !applyNo.isBlank(), CompanionApplyDO::getApplyNo, applyNo);
+        return applyMapper.selectCount(wrapper);
+    }
+
     private CompanionApply loadWithMaterials(CompanionApplyDO d) {
         List<VerifyMaterial> materials = materialMapper.selectList(
                 Wrappers.lambdaQuery(CompanionVerifyMaterialDO.class)

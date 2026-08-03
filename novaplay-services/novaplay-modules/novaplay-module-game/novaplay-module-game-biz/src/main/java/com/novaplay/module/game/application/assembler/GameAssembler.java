@@ -32,10 +32,14 @@ public class GameAssembler {
                 .gameCode(game.getGameCode().value())
                 .gameName(game.getGameName().value())
                 .iconUrl(game.getIconUrl() != null ? game.getIconUrl().value() : null)
+                .coverUrl(game.getCoverUrl() != null ? game.getCoverUrl().value() : null)
+                .companionCount(game.getCompanionCount())
+                .avgPrice(game.getAvgPrice())
                 .hot(game.isHot())
                 .newGame(game.isNewGame())
                 .sortOrder(game.getSortOrder().value())
                 .status(game.getStatus().name())
+                .currentVersionId(game.getCurrentVersionId())
                 .build();
     }
 

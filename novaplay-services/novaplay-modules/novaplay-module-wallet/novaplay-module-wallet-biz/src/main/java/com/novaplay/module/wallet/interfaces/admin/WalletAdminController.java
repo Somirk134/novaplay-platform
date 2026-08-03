@@ -7,6 +7,7 @@ import com.novaplay.module.wallet.application.command.ManageWalletStatusCommand;
 import com.novaplay.module.wallet.application.dto.TransactionListItemDTO;
 import com.novaplay.module.wallet.application.dto.WalletDetailDTO;
 import com.novaplay.module.wallet.application.dto.WithdrawDetailDTO;
+import com.novaplay.module.wallet.application.dto.WithdrawSearchResultDTO;
 import com.novaplay.module.wallet.application.query.TransactionSearchQuery;
 import com.novaplay.module.wallet.application.query.WalletDetailQuery;
 import com.novaplay.module.wallet.application.query.WithdrawDetailQuery;
@@ -76,6 +77,18 @@ public class WalletAdminController {
         cmd.setRemark(request.getRemark());
         withdrawApplicationService.auditWithdraw(cmd);
         return Result.success();
+    }
+
+    @GetMapping("/withdraw")
+    public Result<WithdrawSearchResultDTO> withdrawals(
+            @RequestParam(required = false) String withdrawNo,
+            @RequestParam(required = false) Long accountId,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String auditStatus,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return Result.success(withdrawApplicationService.search(
+                withdrawNo, accountId, status, auditStatus, page, size));
     }
 
     @GetMapping("/withdraw/{withdrawId}")

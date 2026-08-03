@@ -1,7 +1,11 @@
 package com.novaplay.module.auth.config;
 
 import com.novaplay.module.auth.domain.enums.ThirdPartyProvider;
+import com.novaplay.module.auth.domain.enums.AccountStatus;
+import com.novaplay.module.auth.domain.enums.CredentialType;
+import com.novaplay.module.auth.domain.enums.RegisterSource;
 import com.novaplay.module.auth.domain.model.Account;
+import com.novaplay.module.auth.domain.model.Credential;
 import com.novaplay.module.auth.domain.model.Device;
 import com.novaplay.module.auth.domain.model.LoginLogEntry;
 import com.novaplay.module.auth.domain.model.LoginSession;
@@ -15,27 +19,46 @@ import com.novaplay.module.auth.domain.repository.LoginLogRepository;
 import com.novaplay.module.auth.domain.repository.LoginSessionRepository;
 import com.novaplay.module.auth.domain.repository.ThirdPartyBindRepository;
 import com.novaplay.module.auth.domain.repository.VerifyCodeRepository;
+import com.novaplay.module.auth.domain.gateway.PasswordHasher;
+import com.novaplay.module.auth.domain.model.vo.RawPassword;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
-import java.util.Collections;
+import java.time.LocalDateTime;
+import java.util.Map;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * No-op persistence beans for the standalone profile (no DataSource).
+ * In-memory persistence beans for the standalone profile (no DataSource).
  */
 @Configuration
 @Profile("standalone")
 public class StandaloneAuthPersistenceConfiguration {
 
     @Bean
-    public AccountRepository accountRepository() {
+    public AccountRepository accountRepository(PasswordHasher passwordHasher) {
+        Account seedAdmin = Account.builder()
+                .id(1L)
+                .email(EmailAddress.of("admin@novaplay.local"))
+                .status(AccountStatus.NORMAL)
+                .registerSource(RegisterSource.EMAIL)
+                .registerIp("127.0.0.1")
+                .credentials(List.of(Credential.builder()
+                        .id(1L)
+                        .accountId(1L)
+                        .type(CredentialType.PASSWORD)
+                        .passwordHash(passwordHasher.hash(RawPassword.of("Admin123456")))
+                        .build()))
+                .build();
+        Map<Long, Account> accounts = new ConcurrentHashMap<>();
+        accounts.put(seedAdmin.getId(), seedAdmin);
         return new AccountRepository() {
             @Override
             public Optional<Account> findById(Long accountId) {
-                return Optional.empty();
+                return Optional.ofNullable(accounts.get(accountId));
             }
 
             @Override
@@ -45,16 +68,23 @@ public class StandaloneAuthPersistenceConfiguration {
 
             @Override
             public Optional<Account> findByEmail(EmailAddress email) {
-                return Optional.empty();
+                return accounts.values().stream()
+                        .filter(account -> email.equals(account.getEmail()))
+                        .findFirst();
             }
 
             @Override
             public Account save(Account account) {
+                if (account.getId() == null) {
+                    throw new IllegalArgumentException("standalone 账号必须包含 ID");
+                }
+                accounts.put(account.getId(), account);
                 return account;
             }
 
             @Override
             public void update(Account account) {
+                accounts.put(account.getId(), account);
             }
         };
     }

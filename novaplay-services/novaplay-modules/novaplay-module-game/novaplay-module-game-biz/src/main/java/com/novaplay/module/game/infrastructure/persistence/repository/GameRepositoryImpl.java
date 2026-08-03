@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.novaplay.module.game.domain.enums.GameStatus;
 import com.novaplay.module.game.domain.model.Game;
 import com.novaplay.module.game.domain.repository.GameRepository;
+import com.novaplay.module.game.domain.repository.GameSearchCriteria;
 import com.novaplay.module.game.infrastructure.converter.GamePersistenceConverter;
 import com.novaplay.module.game.infrastructure.persistence.dataobject.GameGameDO;
 import com.novaplay.module.game.infrastructure.persistence.mapper.GameGameMapper;
@@ -50,6 +51,37 @@ public class GameRepositoryImpl implements GameRepository {
                 .stream()
                 .map(GamePersistenceConverter::toGameDomain)
                 .toList();
+    }
+
+    @Override
+    public List<Game> search(GameSearchCriteria criteria, int offset, int limit) {
+        var query = Wrappers.lambdaQuery(GameGameDO.class);
+        query.eq(criteria.gameId() != null, GameGameDO::getId, criteria.gameId())
+                .like(criteria.gameCode() != null, GameGameDO::getGameCode, criteria.gameCode())
+                .like(criteria.gameName() != null, GameGameDO::getGameName, criteria.gameName())
+                .eq(criteria.status() != null, GameGameDO::getStatus,
+                        criteria.status() == null ? null : criteria.status().name())
+                .eq(criteria.hot() != null, GameGameDO::getIsHot, criteria.hot())
+                .eq(criteria.newGame() != null, GameGameDO::getIsNew, criteria.newGame())
+                .orderByAsc(GameGameDO::getSortOrder)
+                .orderByAsc(GameGameDO::getId)
+                .last("LIMIT " + Math.max(offset, 0) + "," + Math.max(limit, 1));
+        return gameMapper.selectList(query).stream()
+                .map(GamePersistenceConverter::toGameDomain)
+                .toList();
+    }
+
+    @Override
+    public long count(GameSearchCriteria criteria) {
+        var query = Wrappers.lambdaQuery(GameGameDO.class);
+        query.eq(criteria.gameId() != null, GameGameDO::getId, criteria.gameId())
+                .like(criteria.gameCode() != null, GameGameDO::getGameCode, criteria.gameCode())
+                .like(criteria.gameName() != null, GameGameDO::getGameName, criteria.gameName())
+                .eq(criteria.status() != null, GameGameDO::getStatus,
+                        criteria.status() == null ? null : criteria.status().name())
+                .eq(criteria.hot() != null, GameGameDO::getIsHot, criteria.hot())
+                .eq(criteria.newGame() != null, GameGameDO::getIsNew, criteria.newGame());
+        return gameMapper.selectCount(query);
     }
 
     @Override

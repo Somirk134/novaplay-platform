@@ -16,6 +16,10 @@ public interface GameRepository {
 
     List<Game> findByStatus(GameStatus status);
 
+    List<Game> search(GameSearchCriteria criteria, int offset, int limit);
+
+    long count(GameSearchCriteria criteria);
+
     Game save(Game game);
 
     void update(Game game);

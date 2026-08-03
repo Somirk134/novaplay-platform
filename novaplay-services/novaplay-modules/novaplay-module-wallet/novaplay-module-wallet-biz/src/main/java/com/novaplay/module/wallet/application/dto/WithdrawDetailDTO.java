@@ -10,6 +10,7 @@ public class WithdrawDetailDTO {
     private Long withdrawId;
     private String withdrawNo;
     private Long accountId;
+    private Long bankAccountId;
     private Long amount;
     private Long fee;
     private String status;

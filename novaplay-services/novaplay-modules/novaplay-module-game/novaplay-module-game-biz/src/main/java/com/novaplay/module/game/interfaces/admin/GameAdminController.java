@@ -21,12 +21,14 @@ import com.novaplay.module.game.application.dto.AreaDTO;
 import com.novaplay.module.game.application.dto.CategoryDTO;
 import com.novaplay.module.game.application.dto.ConfigurationDTO;
 import com.novaplay.module.game.application.dto.GameDetailDTO;
+import com.novaplay.module.game.application.dto.GameAdminSearchResultDTO;
 import com.novaplay.module.game.application.dto.HeroDTO;
 import com.novaplay.module.game.application.dto.PositionDTO;
 import com.novaplay.module.game.application.dto.RankDTO;
 import com.novaplay.module.game.application.dto.TagDTO;
 import com.novaplay.module.game.application.dto.VersionDTO;
 import com.novaplay.module.game.application.service.GameAdminApplicationService;
+import com.novaplay.module.game.application.service.GameAdminQueryApplicationService;
 import com.novaplay.module.game.application.service.GameAreaApplicationService;
 import com.novaplay.module.game.application.service.GameConfigurationApplicationService;
 import com.novaplay.module.game.application.service.GameHeroApplicationService;
@@ -42,6 +44,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -52,6 +55,7 @@ import java.util.List;
 public class GameAdminController {
 
     private final GameAdminApplicationService adminApplicationService;
+    private final GameAdminQueryApplicationService adminQueryApplicationService;
     private final GameAreaApplicationService areaApplicationService;
     private final GameRankApplicationService rankApplicationService;
     private final GameHeroApplicationService heroApplicationService;
@@ -59,6 +63,30 @@ public class GameAdminController {
     private final GameTagApplicationService tagApplicationService;
     private final GameVersionApplicationService versionApplicationService;
     private final GameConfigurationApplicationService configurationApplicationService;
+
+    @GetMapping
+    public Result<GameAdminSearchResultDTO> searchGames(
+            @RequestParam(required = false) Long gameId,
+            @RequestParam(required = false) String gameCode,
+            @RequestParam(required = false) String gameName,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) Boolean hot,
+            @RequestParam(required = false) Boolean newGame,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return Result.success(adminQueryApplicationService.search(
+                gameId, gameCode, gameName, status, hot, newGame, page, size));
+    }
+
+    @GetMapping("/{id}")
+    public Result<GameDetailDTO> getGame(@PathVariable("id") Long gameId) {
+        return Result.success(adminQueryApplicationService.getDetail(gameId));
+    }
+
+    @GetMapping("/{id}/versions")
+    public Result<List<VersionDTO>> listVersions(@PathVariable("id") Long gameId) {
+        return Result.success(adminQueryApplicationService.listVersions(gameId));
+    }
 
     @PostMapping
     public Result<GameDetailDTO> createGame(@Valid @RequestBody CreateGameCommand command) {

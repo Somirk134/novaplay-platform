@@ -25,7 +25,7 @@ public final class OrderStateMachine {
         TRANSITIONS.put(OrderStatus.IN_SERVICE, EnumSet.of(OrderStatus.PENDING_CONFIRM, OrderStatus.DISPUTING));
         TRANSITIONS.put(OrderStatus.PENDING_CONFIRM, EnumSet.of(OrderStatus.PENDING_REVIEW, OrderStatus.DISPUTING));
         TRANSITIONS.put(OrderStatus.PENDING_REVIEW, EnumSet.of(OrderStatus.COMPLETED));
-        TRANSITIONS.put(OrderStatus.COMPLETED, EnumSet.of(OrderStatus.DISPUTING));
+        TRANSITIONS.put(OrderStatus.COMPLETED, EnumSet.of(OrderStatus.DISPUTING, OrderStatus.CLOSED));
         TRANSITIONS.put(OrderStatus.DISPUTING, EnumSet.of(OrderStatus.REFUNDING, OrderStatus.COMPLETED));
         TRANSITIONS.put(OrderStatus.REFUNDING, EnumSet.of(OrderStatus.REFUNDED));
         TRANSITIONS.put(OrderStatus.CANCELLED, EnumSet.of(OrderStatus.REFUNDING));

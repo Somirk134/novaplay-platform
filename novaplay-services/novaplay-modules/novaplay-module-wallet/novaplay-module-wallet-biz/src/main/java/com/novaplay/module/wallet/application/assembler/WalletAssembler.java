@@ -102,6 +102,7 @@ public final class WalletAssembler {
                 .withdrawId(w.getId())
                 .withdrawNo(w.getWithdrawNo().value())
                 .accountId(w.getAccountId())
+                .bankAccountId(w.getBankAccountId())
                 .amount(w.getAmount())
                 .fee(w.getFee())
                 .status(w.getStatus().name())
